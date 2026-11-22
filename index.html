@@ -695,6 +695,22 @@ table.bfx-tot td.dia{width:58px}
 @keyframes subir{from{transform:translateY(12px);opacity:0}}
 .modal{background:#fff;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.35);width:min(560px,100%);max-height:calc(100vh - 40px);overflow:auto;animation:subir .18s}
 .modal.m-cf{width:min(720px,100%)}
+.modal.m-metas{width:min(1040px,100%)}
+.mg-mt-wrap{padding:14px 20px;overflow:auto}
+.mg-mt{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+.mg-mt th{position:sticky;top:0;background:#fff;z-index:1;text-align:left;font-size:11px;font-weight:700;color:#55565b;text-transform:uppercase;letter-spacing:.3px;padding:0 6px 8px;border-bottom:1px solid var(--line);vertical-align:bottom}
+.mg-mt th small{display:block;font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted);margin-top:2px}
+.mg-mt td{padding:4px 6px;border-bottom:1px solid #f0f0f2;white-space:nowrap}
+.mg-mt td:first-child{font-weight:700;color:var(--text);min-width:120px}
+.mg-mt td em{font-style:normal;font-size:10px;font-weight:700;color:var(--orange);background:var(--orange-l);border-radius:10px;padding:1px 6px;margin-left:4px}
+.mg-mt input{width:100%;min-width:84px;box-sizing:border-box;text-align:right;padding:6px 8px;border:1px solid #d4d5da;border-radius:6px;font:inherit;font-variant-numeric:tabular-nums}
+.mg-mt input:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 2px var(--orange-l)}
+.mg-mt tr.atual td{background:#fffaf6}
+.mg-mt-todos td{background:#f7f7f9;border-bottom:2px solid var(--line)}
+.mg-mt-todos td:first-child{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:600;color:var(--muted)}
+.mg-mt-todos input{background:#fff;border-style:dashed}
+.mg-rot span{font-weight:400;text-transform:none;letter-spacing:0}
+@media (max-width:640px){.mg-metas-form{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
 .mh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 20px;background:linear-gradient(135deg,#3e3f44,#2a2b2f);color:#fff;border-bottom:4px solid var(--ec,var(--orange));border-radius:14px 14px 0 0}
 .mh.rec{border-bottom-color:#2a78d6}.mh.desp{border-bottom-color:#eb6834}
 .mh small{display:block;font-size:11px;letter-spacing:.6px;text-transform:uppercase;opacity:.75;font-weight:700}
@@ -932,6 +948,73 @@ table.ls.imp td input[type=checkbox],table.ls.imp th input[type=checkbox]{width:
 .ab-l .selo{justify-content:center}
 .ab-vazio{padding:28px;text-align:center;color:var(--muted)}
 
+/* ---------- dashboard: velocímetros de metas + contas a pagar/receber ---------- */
+.mg-sec{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 14px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.mg-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:12px}
+@media (max-width:1250px){.mg-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:700px){.mg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mg-card{background:#fff;border:1px solid #ececee;border-radius:12px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:6px;position:relative;transition:box-shadow .15s,transform .15s;min-width:0}
+.mg-card:hover{box-shadow:0 6px 18px rgba(0,0,0,.08);transform:translateY(-1px)}
+.mg-card::after{content:'';position:absolute;left:12px;right:12px;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--mg-cor,#ececee)}
+.mg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;min-height:44px}
+.mg-titulo{font-size:12px;font-weight:700;color:var(--text);line-height:1.25}
+.mg-ajuda{display:block;font-size:10.5px;font-weight:400;color:var(--muted);margin-top:1px}
+.mg-tipo{flex-shrink:0;font-size:9px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);background:#f1f1f3;border-radius:5px;padding:2px 5px;cursor:help}
+.mg-svg{width:100%;max-width:180px;margin:0 auto;display:block;overflow:visible}
+.mg-svg .mg-prog{animation:mgProg .9s cubic-bezier(.22,1,.36,1) both}
+.mg-svg .mg-needle{animation:mgNeedle .9s cubic-bezier(.22,1,.36,1) both}
+@keyframes mgProg{from{stroke-dashoffset:100}}
+@keyframes mgNeedle{from{transform:rotate(-90deg)}}
+.mg-valor{text-align:center;font-size:19px;font-weight:800;color:var(--text);letter-spacing:-.3px;line-height:1.1;margin-top:-4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mg-valor.neg{color:var(--neg)}
+.mg-status{align-self:center;display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.mg-status.ok{color:#15803d;background:#dcfce7}.mg-status.warn{color:#b45309;background:#fef3c7}.mg-status.bad{color:#b91c1c;background:#fee2e2}
+.mg-status.vazio{color:var(--muted);background:#f4f4f5;border:1px dashed #cfd0d4;cursor:pointer}
+.mg-status.vazio:hover{color:var(--orange);border-color:var(--orange);background:var(--orange-l)}
+.mg-rodape{display:flex;flex-direction:column;gap:3px;border-top:1px dashed #e4e4e7;padding-top:7px}
+.mg-linha{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0}
+.mg-rot{font-size:9.5px;font-weight:700;color:#9a9ba0;text-transform:uppercase;letter-spacing:.5px;flex-shrink:0}
+.mg-num{font-size:12px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mg-pe{font-size:11px;color:var(--muted);margin-top:10px}
+.mg-metas-form{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+.mg-metas-form input{width:100%;min-width:0;box-sizing:border-box}
+.mg-metas-form small{font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)}
+.mg-metas-nota{grid-column:1/-1;font-size:12px;color:var(--muted);margin:0}
+
+.cpr-wrap{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 14px}
+@media (max-width:1100px){.cpr-wrap{grid-template-columns:1fr}}
+.cpr-panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.cpr-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cpr-head-l{display:flex;align-items:center;gap:10px}
+.cpr-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cpr-ico svg{width:18px;height:18px}
+.cpr-panel.pagar .cpr-ico{background:#fdf0ea;color:#eb6834}
+.cpr-panel.receber .cpr-ico{background:#eaf2fc;color:#2a78d6}
+.cpr-titulo{font-size:14px;font-weight:800;color:var(--text)}
+.cpr-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.cpr-per{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);background:#f1f1f3;padding:4px 9px;border-radius:20px;white-space:nowrap}
+.cpr-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.cpr-hero-l{cursor:pointer;min-width:0}
+.cpr-hero-l:hover .cpr-hero-val{color:var(--orange)}
+.cpr-hero-rot{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.cpr-hero-val{font-size:26px;font-weight:800;color:var(--text);letter-spacing:-.5px;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums;transition:color .15s}
+.cpr-qtd{text-align:right;cursor:pointer;padding:6px 10px;border-radius:10px;background:#f6f6f8;border:1px solid transparent;transition:.15s}
+.cpr-qtd:hover{border-color:var(--orange)}
+.cpr-qtd b{display:block;font-size:17px;font-weight:800;color:var(--text);line-height:1.1}
+.cpr-qtd span{font-size:10px;color:var(--muted);font-weight:600}
+.cpr-bar-top{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:600;margin-bottom:6px}
+.cpr-bar{height:10px;border-radius:6px;background:#efeff1;overflow:hidden;display:flex}
+.cpr-bar i{display:block;height:100%;transition:width .8s cubic-bezier(.22,1,.36,1)}
+.cpr-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.cpr-tiles{grid-template-columns:1fr}}
+.cpr-tile{border:1px solid #ececee;background:#fafafb;border-radius:10px;padding:10px 12px;cursor:pointer;transition:.15s;min-width:0}
+.cpr-tile:hover{background:#fff;border-color:var(--orange);box-shadow:0 4px 12px rgba(0,0,0,.08);transform:translateY(-1px)}
+.cpr-tile-rot{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;color:var(--muted)}
+.cpr-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.cpr-tile-val{font-size:16px;font-weight:800;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.cpr-tile-nota{font-size:10.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpr-tile-nota.alerta{color:var(--neg);font-weight:700}
+
 @media (max-width:1640px){ .atu-btn .t{display:none} .atu-btn{padding:6px 9px} }
 @media (max-width:1350px){
   .lf-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -1060,7 +1143,7 @@ table.ls.imp td input[type=checkbox],table.ls.imp th input[type=checkbox]{width:
   .cf{grid-template-columns:1fr;gap:8px}.cf-ac{justify-content:flex-start}
   /* janelas: abrem de baixo, ocupando a tela */
   .modal-bg{padding:0;place-items:end stretch}
-  .modal,.modal.m-lista,.modal.m-cf,.modal.m-pend,.modal.m-ed{width:100%;max-height:94vh;border-radius:16px 16px 0 0}
+  .modal,.modal.m-lista,.modal.m-cf,.modal.m-metas,.modal.m-pend,.modal.m-ed{width:100%;max-height:94vh;border-radius:16px 16px 0 0}
   .mh,.pd-top{border-radius:16px 16px 0 0}
   .mresumo{grid-template-columns:1fr 1fr}.mresumo .mv{grid-column:1/-1;text-align:left}
   .mcorpo{grid-template-columns:1fr;padding:14px}
@@ -1104,6 +1187,40 @@ td.bk-ed:hover .bk-ed-i{opacity:1}
 .pci-st{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap}
 .pci-st.ok{background:#e3f4e2;color:#2e7d32}.pci-st.at{background:#e3eefb;color:#1667b7}.pci-st.ig{background:#eeeef0;color:#74757b}.pci-st.er{background:#fde4e2;color:#c62828}
 .pci-novo{color:#7a4a00;font-weight:700}
+/* ---------- PROJEÇÃO DA DRE ---------- */
+table.dre.pj td{height:auto;padding-top:3px;padding-bottom:3px}
+table.dre.pj th.pj-mh{border-left:2px solid rgba(255,255,255,.35)}
+table.dre.pj th.pj-sh{font-size:10px;font-weight:600;opacity:.92;padding:4px 6px;background:var(--teal-d)}
+table.dre.pj td.pj-p{border-left:2px solid #e3e7ea}
+table.dre.pj td.pj-r,table.dre.pj td.pj-v{background:#fafbfc}
+table.dre.pj tr.s td.pj-r,table.dre.pj tr.s td.pj-v{background:var(--teal-l)}
+table.dre.pj tr.pe td.pj-r,table.dre.pj tr.pe td.pj-v{background:#263238}
+table.dre.pj td.pj-v{font-size:11px}
+table.dre.pj td.tot{background:#eef3f5}
+table.dre.pj tr.g td.l{cursor:default;white-space:nowrap}
+.pj-in{width:96px;border:1px solid #cfd0d4;border-radius:5px;padding:4px 6px;text-align:right;font-weight:700;font-size:12px;background:#fff;font-variant-numeric:tabular-nums}
+.pj-in:focus{outline:2px solid var(--orange);outline-offset:-1px}
+.pj-in.pct{background:#fff6ef;border-color:#f0c9ad;color:var(--orange-d);padding-right:16px}
+.pj-w{position:relative;display:inline-block}
+.pj-w.pct::after{content:'%';position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:700;color:var(--orange-d);pointer-events:none}
+.pj-sub{font-size:9.5px;color:var(--muted);line-height:1.15;margin-top:1px;font-weight:500}
+.pj-modo{border:1px solid #cfd0d4;background:#fff;color:#55565b;font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:9px;margin-left:6px;vertical-align:1px;cursor:pointer}
+.pj-modo.pct{background:var(--orange-l);border-color:#f0c9ad;color:var(--orange-d)}
+.pj-modo.fixo{cursor:default;opacity:.7}
+.pj-modo:not(.fixo):hover{border-color:var(--orange)}
+.pj-rep{font-size:12px;padding:1px 4px;margin-left:2px}
+.pj-edbtn{padding:5px 12px;font-size:12px}
+.pj-edaviso{font-size:12px;color:#7a3d0a;background:var(--orange-l);border:1px solid #f0c9ad;border-left:4px solid var(--orange);border-radius:6px;padding:7px 12px;margin:0 0 10px}
+table.dre.pj.pj-ed td.pj-p:not(.tot){background:#fffdfb}
+table.dre.pj:not(.pj-ed) td.pj-p,table.dre.pj:not(.pj-ed) td.pj-r{min-width:92px}
+.pj-st{font-size:12px;color:var(--muted);font-weight:600}.pj-st.ok{color:var(--pos)}.pj-st.erro{color:var(--neg)}
+.pj-opts .chip{text-decoration:none}
+.pj-opts .chip:disabled{opacity:.4;cursor:default}
+.pj-ajuda{font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:6px;padding:9px 12px;margin-top:10px;line-height:1.55}
+.modal.m-pj{width:min(640px,100%)}
+.pj-dest{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.pj-ck{font-size:12px}
+.pj-aviso{font-size:12px;color:#7a4a00;background:#fff6e0;border:1px solid #f5d48a;border-radius:6px;padding:8px 10px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -1482,7 +1599,7 @@ const S = {
   lf: { modo: 'avulso', parc: null },
   cf: { emp: 'all', lista: [], sel: null, lancs: {} },
   pers: null, usuario: '',
-  dash: { per: 'ano', tabelas: new Set(), dados: null },
+  dash: { per: 'm' + hoje.getMonth(), tabelas: new Set(), dados: null, metas: null },
   buscaCad: '', cadOrd: {}, colFiltro: {}, pcF: { grupo: '', tipo: '', dre: '' },
   fluxo: { ocultarVazios: false, abertos: new Set() },
   dre: { pct: true, abertos: new Set(), dados: null },
@@ -1525,7 +1642,7 @@ const gruposOrdenados = () => [...S.grupos].sort((a, b) => {
 
 /* ============================== LAYOUT ============================== */
 const VIEWS = [
-  ['dash', 'Dashboard'], ['lancamentos', 'Lançamentos'], ['custos', 'Custos Fixos'], ['fluxo', 'Fluxo de Caixa'], ['fluxoAcum', 'Fluxo Acumulado'], ['dre', 'DRE'], ['markup', 'Markup'],
+  ['dash', 'Dashboard'], ['lancamentos', 'Lançamentos'], ['custos', 'Custos Fixos'], ['fluxo', 'Fluxo de Caixa'], ['fluxoAcum', 'Fluxo Acumulado'], ['dre', 'DRE'], ['projecao', 'Projeção DRE'], ['markup', 'Markup'],
   ['bancos', 'Bancos'], ['transferencias', 'Transferências'], ['cadastros', 'Cadastros'],
 ];
 const CAD_TABS = [['plano_contas', 'Plano de Contas'], ['grupos', 'Grupos (Classificação)'], ['grupos_dre', 'Grupos DRE'], ['bancos', 'Bancos'], ['planilhas', 'Empresas']];
@@ -1567,6 +1684,7 @@ async function rerender() {
   if (v === 'fluxo') return viewFluxo();
   if (v === 'fluxoAcum') return viewFluxoAcum();
   if (v === 'dre') return viewDRE();
+  if (v === 'projecao') return viewProjecao();
   if (v === 'bancos') return viewBancos();
   if (v === 'transferencias') return viewTransferencias();
   if (v === 'cadastros') return renderCadastros();
@@ -1648,6 +1766,7 @@ function renderLocal() {
   else if (v === 'fluxo') renderFluxo();
   else if (v === 'fluxoAcum') renderFluxoAcum();
   else if (v === 'dre') renderDRE();
+  else if (v === 'projecao') renderProjecao();
   else if (v === 'bancos') { if (S.bk.aba === 'fluxo') renderBancosShell(renderBkFluxo()); else renderBancos(); }
   else if (v === 'transferencias') renderTransferencias();
 }
@@ -2926,6 +3045,476 @@ function renderDRE() {
     <div class="tabwrap congela"><table class="dre ${cfg.compacto ? 'compacto' : ''}"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
 }
 
+
+/* ========================== PROJEÇÃO DA DRE ========================== */
+// Uma projeção por empresa e ano, salva em "parametros" (chave dreproj:{empresa}:{ano}).
+// valor = { linhas: { ROB: { modo:'valor', m:{0..11: número} }, IMP: { modo:'pct', m:{...} }, ... } }
+// • Receita Operacional Bruta (ROB) sempre em R$; demais posições em % da ROB ou valor fixo em R$.
+// • O número digitado é "positivo no sentido normal da linha" (despesa 5.000 = −5.000 na DRE);
+//   digitar negativo inverte (ex.: Resultado Financeiro positivo, Variação de Estoque a favor).
+// • Consolidado = soma das projeções de cada empresa (só leitura).
+const PJ_SINAL = { ROB: 1, RNO: 1, IMP: -1, VEST: -1, CMV: -1, DVV: -1, ADM: -1, RFIN: -1, EMP: -1, POS: -1, CAPT: 1 };
+const PJ_MODO = { ROB: 'valor', RNO: 'valor', IMP: 'pct', VEST: 'valor', CMV: 'pct', DVV: 'pct', ADM: 'valor', RFIN: 'valor', EMP: 'valor', POS: 'valor', CAPT: 'valor' };
+const chavePj = (emp, ano) => `dreproj:${emp}:${ano}`;
+const pjVazio = () => ({ linhas: {} });
+const pjR6 = v => Math.round(v * 1e6) / 1e6;
+// número no padrão brasileiro: "21.000" = vinte e um mil; "1.234,56"; "45,5"; "(500)" ou "-500"
+function pjNum(txt) {
+  let t = String(txt ?? '').replace(/[R$%\s ]/g, '');
+  if (!t) return 0;
+  let neg = false;
+  if (/^\(.*\)$/.test(t)) { neg = true; t = t.slice(1, -1); }
+  if (t.startsWith('-') || t.startsWith('−')) { neg = true; t = t.slice(1); }
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+  const n = Number(t);
+  return Number.isFinite(n) ? (neg ? -n : n) : NaN;
+}
+const pjVis = () => ({ real: true, varia: true, varModo: 'pct', pctRec: false, total: true, ocultos: [], ...(VIS.pj || {}) });
+const pjSetVis = o => { VIS.pj = { ...pjVis(), ...o }; salvarVis(); };
+const pjModo = (P, k) => k === 'ROB' ? 'valor' : (P.linhas[k]?.modo || PJ_MODO[k]);
+const pjEnt = (P, k, m) => Number(P.linhas[k]?.m?.[m]) || 0;
+function pjSetEnt(P, k, m, v) {
+  const L = (P.linhas[k] ||= { modo: PJ_MODO[k], m: {} }); L.m ||= {};
+  if (!Number.isFinite(v) || Math.abs(v) < 1e-7) delete L.m[m]; else L.m[m] = v;
+}
+const pjTemDados = P => Object.values(P?.linhas || {}).some(l => l.m && Object.keys(l.m).length);
+const pjAnos = () => { const a = []; for (let y = S.ano + 2; y >= S.ano - 4; y--) a.push(y); return a; };
+const pjZeros = () => Object.fromEntries(DRE_POS.map(([k]) => [k, Array(12).fill(0)]));
+
+// valores projetados com sinal, como a DRE: pos[k][m]
+function pjPos(P) {
+  const pos = pjZeros();
+  for (let m = 0; m < 12; m++) {
+    const rob = pjEnt(P, 'ROB', m);
+    for (const [k] of DRE_POS) {
+      const v = pjEnt(P, k, m);
+      pos[k][m] = PJ_SINAL[k] * (k === 'ROB' ? v : pjModo(P, k) === 'pct' ? rob * v / 100 : v);
+    }
+  }
+  return pos;
+}
+function pjPosAtual() {
+  const D = S.pj;
+  if (D.emp !== 'all') return pjPos(D.P);
+  const tot = pjZeros();
+  for (const P of Object.values(D.Ps)) { const p = pjPos(P); for (const [k] of DRE_POS) for (let m = 0; m < 12; m++) tot[k][m] += p[k][m]; }
+  return tot;
+}
+// realizado: mesmo cálculo da tela DRE
+async function pjRealizadoAno(pid, ano) {
+  const lancs = await store.lancs({ ini: `${ano}-01-01`, fim: `${ano}-12-31`, planilha_id: pid });
+  const pos = pjZeros(), comDados = new Set();
+  for (const l of lancs) {
+    const m = Number(l.data_lancamento.slice(5, 7)) - 1, gd = M.gdre[M.plano[l.plano_conta_id]?.grupo_dre_id];
+    comDados.add(m);
+    if (gd) pos[gd.posicao][m] += sinal(l) * Number(l.valor);
+  }
+  return { pos, comDados };
+}
+async function pjCarregar(emp, ano) {
+  const v = await store.getParam(chavePj(emp, ano));
+  const P = v && typeof v === 'object' && v.linhas ? v : pjVazio();
+  return _pjPend[chavePj(emp, ano)] || P;          // alteração ainda não gravada tem prioridade
+}
+
+// gravação com espera curta (várias digitações viram uma gravação só)
+const _pjPend = {};
+let _pjT = null;
+function pjStatus(t, cls = '') { const el = $('pj_st'); if (el) { el.textContent = t; el.className = 'pj-st ' + cls; } if (S.pj) S.pj.status = [t, cls]; }
+function pjAgendar() {
+  const D = S.pj; if (!D || D.emp === 'all') return;
+  _pjPend[chavePj(D.emp, D.ano)] = D.P;
+  pjStatus('Salvando…');
+  clearTimeout(_pjT); _pjT = setTimeout(pjGravar, 700);
+}
+async function pjGravar() {
+  clearTimeout(_pjT); _pjT = null;
+  const itens = Object.entries(_pjPend);
+  if (!itens.length) return true;
+  let ok = true;
+  for (const [ch, P] of itens) {
+    try { await store.setParam(ch, P); if (_pjPend[ch] === P) delete _pjPend[ch]; }
+    catch (e) { ok = false; toast(e.message, true); }
+  }
+  pjStatus(ok ? '✓ Projeção salva' : '⚠ Não foi possível salvar', ok ? 'ok' : 'erro');
+  return ok;
+}
+
+async function viewProjecao() {
+  await pjGravar();
+  const emp = S.empresaVis, ano = S.ano, pid = emp === 'all' ? null : emp;
+  let real = { pos: pjZeros(), comDados: new Set() }, P = pjVazio(), Ps = {};
+  try { real = await pjRealizadoAno(pid, ano); } catch (e) { toast(e.message, true); }
+  try {
+    if (emp === 'all') { for (const p of S.planilhas) Ps[p.id] = await pjCarregar(p.id, ano); }
+    else P = await pjCarregar(emp, ano);
+  } catch (e) { toast(e.message, true); }
+  S.pj = { emp, ano, P, Ps, real, status: null, editando: false };
+  renderProjecao();
+}
+
+function renderProjecao() {
+  const D = S.pj; if (!D) return;
+  const V = pjVis(), oc = new Set(V.ocultos), cons = D.emp === 'all', ed = !cons && !!D.editando;
+  const meses = [...Array(12).keys()].filter(m => !oc.has(m));
+  const posP = pjPosAtual(), posR = D.real.pos;
+  const linha = (pos, m) => calcularLinhas(Object.fromEntries(DRE_POS.map(([k]) => [k, pos[k][m]])));
+  const linhaTot = pos => calcularLinhas(Object.fromEntries(DRE_POS.map(([k]) => [k, meses.reduce((a, m) => a + pos[k][m], 0)])));
+  const P = {}, R = {};
+  for (let m = 0; m < 12; m++) { P[m] = linha(posP, m); R[m] = linha(posR, m); }
+  P.tot = linhaTot(posP); R.tot = linhaTot(posR);
+  const temReal = c => c === 'tot' ? meses.some(m => D.real.comDados.has(m)) : D.real.comDados.has(c);
+  const mostrarReal = V.real, mostrarVar = V.real && V.varia, sub = mostrarReal ? (mostrarVar ? 3 : 2) : 1;
+  const cols = [...meses, ...(V.total ? ['tot'] : [])];
+  const nomeCol = c => c === 'tot' ? (oc.size ? `ACUMULADO (${meses.length} ${meses.length === 1 ? 'MÊS' : 'MESES'})` : 'ACUMULADO') : MESES[c];
+
+  const fmt = v => !Number.isFinite(v) || Math.abs(v) < 0.005 ? '<span class="z">–</span>' : `<span class="${v < 0 ? 'neg' : ''}">${num2(v)}</span>`;
+  const subPct = (v, rob) => V.pctRec && rob && Math.abs(v) >= 0.005 ? `<div class="pj-sub">${pct(v / rob)} da receita</div>` : '';
+  const f2 = v => Number.isFinite(v) ? num2(v) : '–';
+  const celVar = (p, r, c, tipo) => {
+    if (!temReal(c)) return '<td class="pj-v"><span class="z">–</span></td>';
+    if (tipo === 'pct') {
+      if (!Number.isFinite(p) || !Number.isFinite(r)) return '<td class="pj-v"><span class="z">–</span></td>';
+      const d = (r - p) * 100;
+      if (Math.abs(d) < 0.005) return '<td class="pj-v"><span class="z">0,00 p.p.</span></td>';
+      return `<td class="pj-v"><span class="${d > 0 ? 'pos' : 'neg'}">${d > 0 ? '+' : '−'} ${num2(Math.abs(d))} p.p.</span></td>`;
+    }
+    const d = r - p;
+    if (V.varModo === 'valor') return `<td class="pj-v">${Math.abs(d) < 0.005 ? '<span class="z">–</span>' : `<span class="${d > 0 ? 'pos' : 'neg'}">${d > 0 ? '+' : '−'} ${num2(Math.abs(d))}</span>`}</td>`;
+    if (Math.abs(p) < 0.005) return '<td class="pj-v"><span class="z">–</span></td>';
+    const x = d / Math.abs(p) * 100;
+    return `<td class="pj-v" title="${d > 0 ? 'Favorável' : 'Desfavorável'}: ${esc(brl(d))}"><span class="${x > 0.05 ? 'pos' : x < -0.05 ? 'neg' : 'z'}">${x > 0 ? '+' : x < 0 ? '−' : ''} ${Math.abs(x).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</span></td>`;
+  };
+  const celRV = (k, c, tipo) => {
+    if (!mostrarReal) return '';
+    const vp = tipo === 'pct' ? (P[c].ROB ? P[c][k] / P[c].ROB : NaN) : P[c][k];
+    const vr = tipo === 'pct' ? (R[c].ROB ? R[c][k] / R[c].ROB : NaN) : R[c][k];
+    const rHtml = tipo === 'pct' ? (Number.isFinite(vr) ? pct(vr) : '–') : tipo === 'pe' ? f2(vr) : fmt(vr) + (k !== 'ROB' ? subPct(vr, R[c].ROB) : '');
+    return `<td class="pj-r${c === 'tot' ? ' tot' : ''}">${rHtml}</td>` + (mostrarVar ? (tipo === 'pe' ? '<td class="pj-v"></td>' : celVar(vp, vr, c, tipo)) : '');
+  };
+
+  const linhaG = k => {
+    const modo = pjModo(D.P, k);
+    const chip = !ed ? '' : k === 'ROB' ? '<span class="pj-modo fixo" title="A receita é sempre em R$">R$</span>'
+      : `<button class="pj-modo ${modo === 'pct' ? 'pct' : ''}" data-act="pjModo" data-k="${k}" title="${modo === 'pct' ? 'Em % da receita — clique para passar a valor fixo em R$' : 'Valor fixo em R$ — clique para passar a % da receita'}">${modo === 'pct' ? '% rec.' : 'R$'}</button>`;
+    const rep = !ed ? '' : `<button class="ib pj-rep" data-act="pjRep" data-k="${k}" title="Repetir o 1º mês visível nos demais meses visíveis">⇉</button>`;
+    const cels = cols => cols.map(c => {
+      let p;
+      if (c === 'tot' || !ed) p = `<td class="pj-p${c === 'tot' ? ' tot' : ''}">${fmt(P[c][k])}${k !== 'ROB' ? subPct(P[c][k], P[c].ROB) : ''}</td>`;
+      else {
+        const v = pjEnt(D.P, k, c);
+        p = modo === 'pct'
+          ? `<td class="pj-p"><span class="pj-w pct"><input class="pj-in pct" data-chg="pjVal" data-k="${k}" data-m="${c}" inputmode="decimal" value="${v ? num2(v) : ''}" placeholder="0,00" title="% sobre a receita do mês"></span><div class="pj-sub">${fmt(P[c][k])}</div></td>`
+          : `<td class="pj-p"><input class="pj-in" data-chg="pjVal" data-k="${k}" data-m="${c}" inputmode="decimal" value="${v ? num2(v) : ''}" placeholder="0,00" title="Valor em R$">${k !== 'ROB' ? subPct(P[c][k], P[c].ROB) : ''}</td>`;
+      }
+      return p + celRV(k, c, 'g');
+    }).join('');
+    return cols => `<tr class="g"><td class="l">${esc(POS_NOME[k])}${chip}${rep}</td>${cels(cols)}</tr>`;
+  };
+  const calcNome = k => Object.values(DRE_CALC).find(x => x[0] === k);
+  const montar = cols => {
+    const head = sub > 1
+      ? `<tr><th rowspan="2" style="text-align:left">Projeção ${D.ano}</th>${cols.map(c => `<th colspan="${sub}" class="pj-mh">${nomeCol(c)}</th>`).join('')}</tr>
+         <tr>${cols.map(() => `<th class="pj-sh">Projetado</th><th class="pj-sh">Realizado</th>${mostrarVar ? '<th class="pj-sh">Var.</th>' : ''}`).join('')}</tr>`
+      : `<tr><th style="text-align:left">Projeção ${D.ano}</th>${cols.map(c => `<th>${nomeCol(c)}</th>`).join('')}</tr>`;
+    let body = '';
+    for (const [t, k, rot] of DRE_LINHAS) {
+      if (t === 'g') body += linhaG(k)(cols);
+      else if (t === 's') body += `<tr class="s"><td class="l" title="${esc(calcNome(k)?.[2] ?? '')}">${esc(calcNome(k)?.[1] ?? k)}</td>${cols.map(c => `<td class="pj-p${c === 'tot' ? ' tot' : ''}">${fmt(P[c][k])}${subPct(P[c][k], P[c].ROB)}</td>${celRV(k, c, 's')}`).join('')}</tr>`;
+      else if (t === 'p') body += `<tr class="p"><td class="l">${esc(rot)}</td>${cols.map(c => `<td class="pj-p${c === 'tot' ? ' tot' : ''}">${P[c].ROB ? pct(P[c][k] / P[c].ROB) : '–'}</td>${celRV(k, c, 'pct')}`).join('')}</tr>`;
+      else if (t === 'pe') body += `<tr class="pe"><td class="l" title="Despesas ADM ÷ Margem de Contribuição %">${esc(rot)}</td>${cols.map(c => `<td class="pj-p">${f2(P[c].PE)}</td>${celRV('PE', c, 'pe')}`).join('')}</tr>`;
+    }
+    return `<table class="dre pj${ed ? ' pj-ed' : ''}"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+  };
+  D.calc = { meses, cols, P, R, temReal, mostrarReal, mostrarVar, sub, V, montar };
+
+  const mesesReal = meses.filter(m => D.real.comDados.has(m));
+  const robPAte = mesesReal.reduce((a, m) => a + P[m].ROB, 0), robRAte = mesesReal.reduce((a, m) => a + R[m].ROB, 0);
+  const ating = robPAte ? robRAte / robPAte : NaN;
+  const periodo = oc.size ? `${meses.length} ${meses.length === 1 ? 'mês selecionado' : 'meses selecionados'}` : 'ano todo';
+  const cor = corEmpresa(D.emp);
+  const st = D.status;
+
+  $('main').innerHTML = `
+    ${bannerEmpresa(D.emp, 'PROJEÇÃO DRE')}
+    <h2 class="tit">Projeção da DRE</h2>
+    <p class="sub">${D.ano} · ${periodo}. ${ed ? 'Digite a receita em R$ e os demais grupos em % da receita ou em R$ fixo; o realizado vem da DRE.' : 'Projetado x realizado — o realizado vem da DRE.'}${cons ? ' <b>Consolidado = soma das projeções de cada empresa</b> (para editar, escolha a empresa).' : ed ? '' : ' Clique em <b>✏️ Editar projeção</b> para alterar os valores.'}</p>
+    <div class="barra">${abasEmpresa(D.emp, 'empresaVis', true, 'PROJEÇÃO')}</div>
+    <div class="barra">${barraAno()}
+      <div class="filtros">
+        ${cons ? '' : ed
+          ? `<button class="btn pj-edbtn on" data-act="pjEditar" title="Sair do modo edição">✓ Concluir edição</button>
+        <button class="mini" data-act="pjCopiarMes">📋 Copiar de um mês…</button>
+        <button class="mini" data-act="pjCopiarAno">📅 Copiar de outro ano…</button>
+        <button class="mini" data-act="pjLimpar" title="Apaga a projeção desta empresa neste ano">🗑 Limpar</button>`
+          : `<button class="btn sec pj-edbtn" data-act="pjEditar" title="Liberar os campos para digitar a projeção">✏️ Editar projeção</button>`}
+        <span class="pj-st ${st?.[1] || ''}" id="pj_st">${st ? esc(st[0]) : ''}</span>
+        <span class="sp"></span>
+        <button class="mini" data-act="pjExcel" title="Baixar planilha Excel (.xlsx)">⬇ Excel</button>
+        ${botoesPDF()}
+      </div>
+    </div>
+    <div class="meses-sel" style="--ec:${cor}">
+      <span class="lbl">Meses exibidos</span>
+      ${MESES.map((m, i) => `<button class="chip ${oc.has(i) ? '' : 'on'} ${D.real.comDados.has(i) ? '' : 'semdado'}" data-act="pjMes" data-m="${i}" title="${oc.has(i) ? 'Mostrar' : 'Ocultar'} ${MESES_NOME[i]}">${m}</button>`).join('')}
+      <span class="sep"></span>
+      <button class="mini" data-act="pjMeses" data-p="todos">Todos</button>
+      <button class="mini" data-act="pjMeses" data-p="mov">Só com realizado</button>
+      <button class="mini" data-act="pjMeses" data-p="s1">1º semestre</button>
+      <button class="mini" data-act="pjMeses" data-p="s2">2º semestre</button>
+    </div>
+    <div class="meses-sel pj-opts" style="--ec:${cor}">
+      <span class="lbl">Exibir</span>
+      <button class="chip ${V.real ? 'on' : ''}" data-act="pjOpt" data-o="real" title="Coluna Realizado ao lado de cada mês">Realizado mês a mês</button>
+      <button class="chip ${V.varia ? 'on' : ''}" data-act="pjOpt" data-o="varia" title="Diferença entre realizado e projetado" ${V.real ? '' : 'disabled'}>Variação</button>
+      ${mostrarVar ? `<div class="seg seg-sm"><button class="${V.varModo === 'pct' ? 'on' : ''}" data-act="pjVarModo" data-v="pct">em %</button><button class="${V.varModo === 'valor' ? 'on' : ''}" data-act="pjVarModo" data-v="valor">em R$</button></div>` : ''}
+      <button class="chip ${V.pctRec ? 'on' : ''}" data-act="pjOpt" data-o="pctRec" title="Mostra quanto cada valor representa da receita">% sobre a receita</button>
+      <button class="chip ${V.total ? 'on' : ''}" data-act="pjOpt" data-o="total" title="Coluna com o total dos meses exibidos (vale para PDF e Excel)">Coluna Acumulado</button>
+    </div>
+    <div class="tiles">
+      <div class="tile g"><div class="l">Receita projetada</div><div class="v">${brl(P.tot.ROB)}</div><div class="s">${periodo}</div></div>
+      <div class="tile o"><div class="l">EBITDA projetado</div><div class="v ${clsSinal(P.tot.EBITDA)}">${brl(P.tot.EBITDA)}</div><div class="s">${P.tot.ROB ? pct(P.tot.EBITDA / P.tot.ROB) + ' da receita' : ''}</div></div>
+      <div class="tile b"><div class="l">Geração de caixa projetada</div><div class="v ${clsSinal(P.tot.GER)}">${brl(P.tot.GER)}</div><div class="s">após as dívidas</div></div>
+      <div class="tile"><div class="l">Receita realizada</div><div class="v">${brl(R.tot.ROB)}</div><div class="s">${mesesReal.length ? `${mesesReal.length} ${mesesReal.length === 1 ? 'mês' : 'meses'} com movimento` : 'sem movimento'}</div></div>
+      <div class="tile r"><div class="l">Receita atingida</div><div class="v">${Number.isFinite(ating) ? pct(ating) : '–'}</div><div class="s">realizado ÷ projetado nos meses com movimento</div></div>
+    </div>
+    ${ed ? '<div class="pj-edaviso">✏️ <b>Modo edição</b> — os valores são salvos automaticamente. Clique em <b>✓ Concluir edição</b> para voltar à visualização.</div>' : ''}
+    <div class="tabwrap congela pj-wrap" id="pj_wrap">${meses.length ? montar(cols) : '<div class="vazio" style="padding:30px;text-align:center">Nenhum mês exibido.</div>'}</div>
+    ${!ed ? '' : `<p class="pj-ajuda"><b>Como usar:</b> o botão <b>% rec. / R$</b> ao lado de cada grupo define se ele é projetado em % da receita (o valor em R$ é calculado) ou em valor fixo. Digite os valores positivos — o sistema aplica o sinal da linha (despesa vira negativo); digite negativo só para inverter (ex.: resultado financeiro positivo). <b>⇉</b> repete o 1º mês visível. <b>Enter</b> vai para o próximo mês, <b>↑ ↓</b> trocam de linha. Tudo é salvo automaticamente.</p>`}`;
+}
+
+// re-desenha mantendo o campo em foco (Tab / Enter continuam fluindo)
+function pjRedesenhar() {
+  setTimeout(() => {
+    const a = document.activeElement, k = a?.classList?.contains('pj-in') ? [a.dataset.k, a.dataset.m] : null;
+    const w = $('pj_wrap'), sl = w?.scrollLeft, stp = w?.scrollTop, y = window.scrollY;
+    renderProjecao();
+    const w2 = $('pj_wrap'); if (w2) { w2.scrollLeft = sl; w2.scrollTop = stp; } window.scrollTo(0, y);
+    if (k) { const el = document.querySelector(`.pj-in[data-k="${k[0]}"][data-m="${k[1]}"]`); if (el) { el.focus({ preventScroll: true }); el.select(); } }
+  }, 0);
+}
+function pjSetVal(el) {
+  const D = S.pj; if (!D || D.emp === 'all') return;
+  const k = el.dataset.k, m = Number(el.dataset.m), v = pjNum(el.value);
+  if (!Number.isFinite(v)) { toast('Valor inválido.', true); return pjRedesenhar(); }
+  pjSetEnt(D.P, k, m, pjModo(D.P, k) === 'pct' ? pjR6(v) : r2(v));
+  pjAgendar(); pjRedesenhar();
+}
+function pjAlternarModo(k) {
+  const D = S.pj; if (!D || D.emp === 'all' || k === 'ROB') return;
+  const atual = pjModo(D.P, k), L = (D.P.linhas[k] ||= { modo: atual, m: {} }); L.m ||= {};
+  for (let m = 0; m < 12; m++) {
+    const v = Number(L.m[m]) || 0; if (!v) continue;
+    const rob = pjEnt(D.P, 'ROB', m);
+    const novo = atual === 'pct' ? r2(rob * v / 100) : (rob ? pjR6(v / rob * 100) : 0);
+    if (novo) L.m[m] = novo; else delete L.m[m];
+  }
+  L.modo = atual === 'pct' ? 'valor' : 'pct';
+  pjAgendar(); renderProjecao();
+}
+function pjRepetir(k) {
+  const D = S.pj; if (!D || D.emp === 'all') return;
+  const meses = D.calc.meses; if (meses.length < 2) return;
+  const v = pjEnt(D.P, k, meses[0]);
+  meses.slice(1).forEach(m => pjSetEnt(D.P, k, m, v));
+  pjAgendar(); renderProjecao();
+}
+document.addEventListener('keydown', e => {
+  const el = e.target; if (!el?.classList?.contains('pj-in') || $('modal')) return;
+  if (!['Enter', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+  e.preventDefault();
+  let alvo;
+  if (e.key === 'Enter') {
+    const ins = [...el.closest('tr').querySelectorAll('input.pj-in')], i = ins.indexOf(el);
+    alvo = ins[e.shiftKey ? i - 1 : i + 1];
+    if (!alvo && !e.shiftKey) return el.blur();
+  } else {
+    const col = [...document.querySelectorAll(`#pj_wrap input.pj-in[data-m="${el.dataset.m}"]`)], i = col.indexOf(el);
+    alvo = col[e.key === 'ArrowDown' ? i + 1 : i - 1];
+  }
+  alvo?.focus();
+});
+
+// ---------- copiar ----------
+// origem de um mês: { rob, linhas: { k: { modo, v } } }
+async function pjOrigemMes(fonte, anoO, m, cache = {}) {
+  const D = S.pj, out = { rob: 0, linhas: {} };
+  if (fonte === 'proj') {
+    const P = anoO === D.ano ? D.P : (cache.P ||= await pjCarregar(D.emp, anoO));
+    out.rob = pjEnt(P, 'ROB', m);
+    for (const [k] of DRE_POS) if (k !== 'ROB') out.linhas[k] = { modo: pjModo(P, k), v: pjEnt(P, k, m) };
+  } else {
+    const pos = anoO === D.ano ? D.real.pos : (cache.pos ||= (await pjRealizadoAno(D.emp, anoO)).pos);
+    out.rob = pos.ROB[m];
+    for (const [k] of DRE_POS) {
+      if (k === 'ROB') continue;
+      const modo = pjModo(D.P, k), mag = PJ_SINAL[k] * pos[k][m];
+      out.linhas[k] = { modo, v: modo === 'pct' ? (out.rob ? mag / out.rob * 100 : 0) : mag };
+    }
+  }
+  return out;
+}
+function pjAplicarMes(P, m, o, { oque = 'tudo', copiarModo = false, ajRec = 0, ajVal = 0 } = {}) {
+  if (oque === 'tudo' || oque === 'receita') pjSetEnt(P, 'ROB', m, r2(o.rob * (1 + ajRec / 100)));
+  if (oque === 'tudo' || oque === 'pct') for (const [k, x] of Object.entries(o.linhas)) {
+    const L = (P.linhas[k] ||= { modo: PJ_MODO[k], m: {} });
+    if (copiarModo) L.modo = x.modo;
+    const dest = pjModo(P, k);
+    let v = x.v;
+    if (x.modo !== dest) v = dest === 'valor' ? o.rob * v / 100 : (o.rob ? v / o.rob * 100 : 0);
+    pjSetEnt(P, k, m, dest === 'valor' ? r2(v * (1 + ajVal / 100)) : pjR6(v));
+  }
+}
+const pjOptAnos = sel => pjAnos().map(y => `<option value="${y}" ${y === sel ? 'selected' : ''}>${y}</option>`).join('');
+const pjCabModal = (tit) => `<div class="mh" style="--ec:${esc(corEmpresa(S.pj.emp))}"><div><small>Projeção ${esc(siglaEmpresa(S.pj.emp))} · ${S.pj.ano}</small><b>${tit}</b></div><button class="ib x" data-act="fecharModal" title="Fechar (Esc)">✕</button></div>`;
+function pjAbrirCopiarMes() {
+  const D = S.pj; if (!D || D.emp === 'all') return toast('Escolha a empresa para editar a projeção.', true);
+  const m0 = D.calc?.meses?.[0] ?? 0;
+  abrirModal(`${pjCabModal('Copiar de um mês')}
+    <div class="mcorpo">
+      <label><span>Copiar de</span><select id="pjm_fonte"><option value="proj">Projeção</option><option value="real">Realizado</option></select></label>
+      <label><span>Ano de origem</span><select id="pjm_ano" data-chg="pjCmOrigem">${pjOptAnos(D.ano)}</select></label>
+      <label><span>Mês de origem</span><select id="pjm_mes" data-chg="pjCmOrigem">${MESES_NOME.map((n, i) => `<option value="${i}" ${i === m0 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label><span>O que copiar</span><select id="pjm_oque"><option value="tudo">Receita + percentuais e valores</option><option value="pct">Só percentuais e valores (mantém a receita)</option><option value="receita">Só a receita</option></select></label>
+      <div class="mlbl">Colar nos meses de ${D.ano}</div>
+      <div class="span2 pj-dest">${MESES.map((m, i) => `<label class="chk pj-ck"><input type="checkbox" id="pjm_d${i}"> ${m}</label>`).join('')}</div>
+      <div class="span2 pj-dest"><button class="mini" data-act="pjCmMarcar" data-p="seg">Meses seguintes</button><button class="mini" data-act="pjCmMarcar" data-p="todos">Todos</button><button class="mini" data-act="pjCmMarcar" data-p="nenhum">Nenhum</button></div>
+    </div>
+    <div class="mf"><span class="sp"></span><button class="btn sec" data-act="fecharModal">Cancelar</button><button class="btn" data-act="pjCopiarMesOk" data-primary>Copiar</button></div>`, 'm-pj');
+  pjCmMarcar('seg');
+}
+function pjCmMarcar(p) {
+  const anoO = Number($('pjm_ano')?.value), mO = Number($('pjm_mes')?.value), mesmo = anoO === S.pj.ano;
+  for (let i = 0; i < 12; i++) { const c = $('pjm_d' + i); if (!c) continue;
+    c.checked = p === 'nenhum' ? false : p === 'todos' ? !(mesmo && i === mO) : (mesmo ? i > mO : true); }
+}
+async function pjCopiarMesOk() {
+  const D = S.pj, fonte = $('pjm_fonte').value, anoO = Number($('pjm_ano').value), mO = Number($('pjm_mes').value), oque = $('pjm_oque').value;
+  const dest = [...Array(12).keys()].filter(i => $('pjm_d' + i)?.checked);
+  if (!dest.length) return toast('Marque ao menos um mês de destino.', true);
+  let o; try { o = await pjOrigemMes(fonte, anoO, mO); } catch (e) { return toast(e.message, true); }
+  if (fonte === 'real' && !o.rob && oque !== 'receita' && !confirm(`O realizado de ${MESES_NOME[mO]}/${anoO} não tem receita — os percentuais ficariam zerados. Continuar?`)) return;
+  dest.forEach(m => pjAplicarMes(D.P, m, o, { oque }));
+  fecharModal(true); pjAgendar(); renderProjecao();
+  toast(`${MESES_NOME[mO]}/${anoO} copiado para ${dest.length} ${dest.length === 1 ? 'mês' : 'meses'}.`);
+}
+function pjAbrirCopiarAno() {
+  const D = S.pj; if (!D || D.emp === 'all') return toast('Escolha a empresa para editar a projeção.', true);
+  abrirModal(`${pjCabModal('Copiar de outro ano')}
+    <div class="mcorpo">
+      <label><span>Copiar de</span><select id="pja_fonte" data-chg="pjCaAviso"><option value="proj">Projeção</option><option value="real">Realizado</option></select></label>
+      <label><span>Ano de origem</span><select id="pja_ano" data-chg="pjCaAviso">${pjOptAnos(D.ano - 1)}</select></label>
+      <label><span>Reajuste da receita (%)</span><input id="pja_ajrec" inputmode="decimal" value="0,00"></label>
+      <label><span>Reajuste das linhas em R$ fixo (%)</span><input id="pja_ajval" inputmode="decimal" value="0,00"></label>
+      <div class="mlbl">Meses que serão preenchidos</div>
+      <div class="span2 pj-dest">${MESES.map((m, i) => `<label class="chk pj-ck"><input type="checkbox" id="pja_d${i}" checked> ${m}</label>`).join('')}</div>
+      <div class="span2 pj-aviso" id="pja_aviso" hidden></div>
+    </div>
+    <div class="mf"><span class="sp"></span><button class="btn sec" data-act="fecharModal">Cancelar</button><button class="btn" data-act="pjCopiarAnoOk" data-primary>Copiar</button></div>`, 'm-pj');
+  pjCaAviso();
+}
+function pjCaAviso() {
+  const D = S.pj, av = $('pja_aviso'); if (!av) return;
+  const fonte = $('pja_fonte').value, anoO = Number($('pja_ano').value), msg = [];
+  if (pjTemDados(D.P)) msg.push(`⚠ A projeção de ${D.ano} já tem valores: os meses marcados serão substituídos.`);
+  if (fonte === 'proj' && anoO === D.ano) msg.push('Escolha um ano de origem diferente.');
+  if (fonte === 'real') msg.push('Do realizado, a receita entra em R$ e cada grupo entra no modo atual (% da receita ou R$ fixo).');
+  av.innerHTML = msg.join('<br>'); av.hidden = !msg.length;
+}
+async function pjCopiarAnoOk() {
+  const D = S.pj, fonte = $('pja_fonte').value, anoO = Number($('pja_ano').value);
+  const ajRec = pjNum($('pja_ajrec').value) || 0, ajVal = pjNum($('pja_ajval').value) || 0;
+  if (fonte === 'proj' && anoO === D.ano) return toast('Escolha um ano de origem diferente.', true);
+  const dest = [...Array(12).keys()].filter(i => $('pja_d' + i)?.checked);
+  if (!dest.length) return toast('Marque ao menos um mês.', true);
+  const cache = {};
+  try {
+    if (fonte === 'proj') { cache.P = await pjCarregar(D.emp, anoO); if (!pjTemDados(cache.P)) return toast(`Não há projeção salva de ${siglaEmpresa(D.emp)} para ${anoO}.`, true); }
+    for (const m of dest) pjAplicarMes(D.P, m, await pjOrigemMes(fonte, anoO, m, cache), { copiarModo: fonte === 'proj', ajRec, ajVal });
+  } catch (e) { return toast(e.message, true); }
+  fecharModal(true); pjAgendar(); renderProjecao();
+  toast(`Projeção montada a partir ${fonte === 'proj' ? 'da projeção' : 'do realizado'} de ${anoO}.`);
+}
+function pjLimpar() {
+  const D = S.pj; if (!D || D.emp === 'all') return;
+  if (!confirm(`Apagar toda a projeção de ${siglaEmpresa(D.emp)} em ${D.ano}? Não dá para desfazer.`)) return;
+  D.P = pjVazio(); pjAgendar(); renderProjecao();
+}
+
+// ---------- PDF: tabelas em blocos de meses (cabe legível na folha) ----------
+function secoesPDFProjecao() {
+  const c = S.pj?.calc; if (!c || !c.meses.length) return [];
+  const retrato = S.pdfOrient === 'p';
+  const por = retrato ? ({ 1: 6, 2: 4, 3: 3 }[c.sub]) : ({ 1: 12, 2: 6, 3: 4 }[c.sub]);
+  const blocos = [];
+  for (let i = 0; i < c.meses.length; i += por) blocos.push(c.meses.slice(i, i + por));
+  if (c.V.total) blocos[blocos.length - 1].push('tot');
+  return blocos.map(b => {
+    const ms = b.filter(x => x !== 'tot');
+    const rot = (ms.length > 1 ? `${MESES_NOME[ms[0]]} a ${MESES_NOME[ms.at(-1)]}` : MESES_NOME[ms[0]]) + (b.includes('tot') ? ' + Acumulado' : '');
+    const box = document.createElement('div'); box.innerHTML = c.montar(b);
+    return { titulo: (c.mostrarReal ? 'Projetado x Realizado' : 'Projeção') + ' · ' + rot, el: limparTabela(box.firstElementChild) };
+  });
+}
+
+// ---------- Excel ----------
+async function pjExcel() {
+  const D = S.pj, c = D?.calc; if (!c) return;
+  let X; try { X = await libXLSX(); } catch (e) { return toast(e.message, true); }
+  const FR = '#,##0.00;[Red]-#,##0.00;"-"', FP = '0.0%;[Red]-0.0%;"-"', FPP = '+0.00" p.p.";[Red]-0.00" p.p.";"-"';
+  const nomeC = k => k === 'tot' ? 'Acumulado' : MESES_NOME[k];
+  const aoa = [[`Projeção da DRE — ${nomeNaTela(D.emp, 'DRE')} — ${D.ano}`], [`Emitido em ${fmtDH(new Date().toISOString())} · ${c.mostrarReal ? 'Projetado × Realizado' + (c.mostrarVar ? ' × Variação' : '') : 'Somente projetado'}`], []];
+  const h1 = ['Conta'], h2 = [''];
+  c.cols.forEach(k => { if (c.sub === 1) { h1.push(nomeC(k)); return; } h1.push(nomeC(k)); for (let i = 1; i < c.sub; i++) h1.push(''); h2.push('Projetado', 'Realizado', ...(c.mostrarVar ? [c.V.varModo === 'valor' ? 'Var. R$' : 'Var. %'] : [])); });
+  aoa.push(h1); if (c.sub > 1) aoa.push(h2);
+  const ini = aoa.length, fmts = [];
+  const calcNome = k => Object.values(DRE_CALC).find(x => x[0] === k)?.[1] ?? k;
+  for (const [t, k, rot] of DRE_LINHAS) {
+    const nome = t === 'g' ? POS_NOME[k] + (D.emp !== 'all' && k !== 'ROB' ? (pjModo(D.P, k) === 'pct' ? '  [% rec.]' : '  [R$]') : '') : t === 's' ? calcNome(k) : rot;
+    const row = [nome], put = (v, f) => { if (v === '' || !Number.isFinite(v)) { row.push(''); return; } row.push(v); fmts.push([aoa.length, row.length - 1, f]); };
+    for (const col of c.cols) {
+      const P = c.P[col], R = c.R[col];
+      if (t === 'p') {
+        const p = P.ROB ? P[k] / P.ROB : NaN, r = R.ROB ? R[k] / R.ROB : NaN;
+        put(p, FP); if (c.mostrarReal) { put(r, FP); if (c.mostrarVar) put(c.temReal(col) ? r2((r - p) * 100) : '', FPP); }
+      } else if (t === 'pe') {
+        put(r2(P.PE), FR); if (c.mostrarReal) { put(r2(R.PE), FR); if (c.mostrarVar) row.push(''); }
+      } else {
+        const p = P[k], r = R[k];
+        put(r2(p), FR);
+        if (c.mostrarReal) { put(r2(r), FR); if (c.mostrarVar) put(!c.temReal(col) ? '' : c.V.varModo === 'valor' ? r2(r - p) : (Math.abs(p) < 0.005 ? '' : (r - p) / Math.abs(p)), c.V.varModo === 'valor' ? FR : FP); }
+      }
+    }
+    aoa.push(row);
+  }
+  const ws = X.utils.aoa_to_sheet(aoa);
+  fmts.forEach(([r, cc, f]) => { const ref = X.utils.encode_cell({ r, c: cc }); if (ws[ref] && typeof ws[ref].v === 'number') ws[ref].z = f; });
+  const mg = [{ s: { r: 0, c: 0 }, e: { r: 0, c: Math.max(1, h1.length - 1) } }];
+  if (c.sub > 1) { mg.push({ s: { r: ini - 2, c: 0 }, e: { r: ini - 1, c: 0 } }); c.cols.forEach((_, i) => mg.push({ s: { r: ini - 2, c: 1 + i * c.sub }, e: { r: ini - 2, c: (i + 1) * c.sub } })); }
+  ws['!merges'] = mg; ws['!cols'] = [{ wch: 42 }, ...h1.slice(1).map(() => ({ wch: 14 }))];
+  const wb = X.utils.book_new();
+  X.utils.book_append_sheet(wb, ws, 'DRE Projetada');
+  // premissas (o que foi digitado) — uma aba por empresa
+  const emps = D.emp === 'all' ? S.planilhas.map(p => [p.id, D.Ps[p.id]]) : [[D.emp, D.P]];
+  for (const [id, P] of emps) {
+    if (!P) continue;
+    const ap = [[`Premissas — ${siglaEmpresa(id)} — ${D.ano}`], [], ['Grupo', 'Modo', ...MESES]], fp = [];
+    for (const [k, nome] of DRE_POS) {
+      const modo = pjModo(P, k), row = [nome, k === 'ROB' ? 'Receita (R$)' : modo === 'pct' ? '% da receita' : 'R$ fixo'];
+      for (let m = 0; m < 12; m++) { const v = pjEnt(P, k, m); row.push(modo === 'pct' ? v / 100 : v); fp.push([ap.length, row.length - 1, modo === 'pct' ? '0.00%;[Red]-0.00%;"-"' : FR]); }
+      ap.push(row);
+    }
+    const wp = X.utils.aoa_to_sheet(ap);
+    fp.forEach(([r, cc, f]) => { const ref = X.utils.encode_cell({ r, c: cc }); if (wp[ref] && typeof wp[ref].v === 'number') wp[ref].z = f; });
+    wp['!cols'] = [{ wch: 42 }, { wch: 14 }, ...MESES.map(() => ({ wch: 13 }))];
+    X.utils.book_append_sheet(wb, wp, ('Premissas ' + siglaEmpresa(id)).slice(0, 31));
+  }
+  const slug = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '_');
+  X.writeFile(wb, `CAP_Projecao_DRE_${slug(siglaEmpresa(D.emp))}_${D.ano}.xlsx`);
+  toast('Excel gerado.');
+}
+
 /* ============================ MARKUP DE VENDA ============================ */
 // Mark-up (divisor) = 1 ÷ (1 − (impostos% + despesas fixas% + despesas com vendas% + despesas financeiras% + lucro%))
 // Multiplicador = Mark-up − 1. Percentuais tirados da DRE, sobre a Receita Operacional Bruta de cada mês.
@@ -3191,6 +3780,7 @@ const legendaRD = `<div class="leg"><span><i style="background:${CORD.rec}"></i>
 const semDados = (W, H, txt = 'Sem lançamentos no período') => `<svg class="grafico" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#fff"/><text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="14" fill="${CORD.mut}" ${FONTE}>${txt}</text></svg>`;
 
 async function viewDash() {
+  if (/^m\d+$/.test(S.dash.per)) S.dash.per = 'm' + S.mes;     // mês do dashboard = mês selecionado no sistema
   const pid = S.empresaVis === 'all' ? null : S.empresaVis, P = periodoDash();
   const ini = P.pini < `${S.ano}-01-01` ? P.pini : `${S.ano}-01-01`, depois = addDias(P.fim, 1);
   let lancs = [], saldo = 0, saldosB = {}, abertos = [];
@@ -3203,6 +3793,7 @@ async function viewDash() {
   const bs = bancosSoDaEmpresa(pid);
   if (pid == null || bs.length) saldo = r2(bs.reduce((a, b) => a + (Number(saldosB[b.id]) || 0), 0));
   S.dash.dados = { lancs, saldo, saldosB, abertos, nBancos: pid == null || bs.length ? bs.length : 0, P };
+  S.dash.metas = await carregarMetasDash(S.empresaVis, S.ano);
   renderDash();
 }
 
@@ -3371,6 +3962,10 @@ function renderDash() {
   const recGrp = topN(S.grupos.filter(g => g.tipo === 'RECEITA' && at.grp[g.id]).map(g => ({ n: g.nome, v: at.grp[g.id] })), 6);
   const bancos = (bancosSoDaEmpresa(S.empresaVis).length ? bancosSoDaEmpresa(S.empresaVis) : S.bancos).map(b => ({ n: b.nome, v: saldosB[b.id] || 0, logo: logoBanco(b) })).sort((a, b) => b.v - a.v);
 
+  // ---------- velocímetros de metas e painéis de contas ----------
+  const secMetas = secaoMetasDash(v, at, res, P);
+  const secContas = secaoContasDash(lancs, P);
+
   $('main').innerHTML = `
     <div class="dash-hero" style="--ec:${esc(corEmpresa(S.empresaVis))}">
       <div class="dh-t">
@@ -3386,6 +3981,8 @@ function renderDash() {
     </div>
     <div class="barra">${abasEmpresa(S.empresaVis, 'empresaVis', true, 'DASHBOARD')}</div>
     ${kpis}
+    ${secMetas}
+    ${secContas}
     <div class="dgrid">
       ${cardAbertos}
       ${cartao('d1', 'Receitas x Despesas por mês', `${S.ano} · meses fora do período aparecem esmaecidos`, g1, t1, 12, legendaRD)}
@@ -3396,6 +3993,229 @@ function renderDash() {
       ${cartao('d6', 'Receitas por grupo', `${esc(P.rot)} · total ${brl(at.rec)}`, ranking(recGrp, CORD.rec, at.rec, 'receitas'), tabRank(recGrp, 'Grupo', at.rec), 6)}
       ${cartao('d7', 'Saldo por banco', `em ${fmtData(P.fim)} · ${S.empresaVis === 'all' || !bancosSoDaEmpresa(S.empresaVis).length ? 'todas as contas' : 'contas de ' + esc(siglaEmpresa(S.empresaVis))}, inclui transferências`, ranking(bancos, q => q >= 0 ? CORD.rec : CORD.desp, 0, 'saldo', true), tabRank(bancos, 'Banco', 0), 6)}
     </div>`;
+}
+
+
+/* ---------- metas do dashboard (velocímetros) ---------- */
+// Gravadas por empresa (mesmo armazenamento das demais configurações). Percentuais sobre a receita bruta;
+// faturamento é meta MENSAL em R$ (no período, multiplica pelo nº de meses).
+const METAS_DASH = [
+  { k: 'fat',    t: 'Faturamento',            modo: 'piso', rs: true,  ajuda: 'Receita bruta (ROB)' },
+  { k: 'cmv',    t: 'CMV',                    modo: 'teto', ajuda: '% da receita bruta · com estoque' },
+  { k: 'mc',     t: 'Margem de contribuição', modo: 'piso', ajuda: '% da receita bruta' },
+  { k: 'adm',    t: 'Despesas ADM',           modo: 'teto', ajuda: '% da receita bruta' },
+  { k: 'ebitda', t: 'EBITDA',                 modo: 'piso', ajuda: '% da receita bruta' },
+  { k: 'liq',    t: 'Margem líquida',         modo: 'piso', ajuda: 'Resultado / receitas' },
+];
+// Metas MENSAIS: uma linha por mês, gravadas por empresa e por ano → { 0: {fat, cmv, ...}, ..., 11: {...} }
+const chaveMetasDash = (emp, ano) => `dash_metas_${emp}_${ano}`;
+function normMetaMes(v) {
+  const o = {};
+  for (const m of METAS_DASH) { const n = v && v[m.k] != null && v[m.k] !== '' ? Number(v[m.k]) : null; o[m.k] = Number.isFinite(n) && n > 0 ? n : null; }
+  return o;
+}
+const normMetasDash = v => Object.fromEntries(Array.from({ length: 12 }, (_, i) => [i, normMetaMes(v && v[i])]));
+async function carregarMetasDash(emp, ano) {
+  try {
+    const v = await store.getParam(chaveMetasDash(emp, ano));
+    if (v && typeof v === 'object') return normMetasDash(v);
+    const antiga = await store.getParam(`dash_metas_${emp}`);          // versão anterior (meta única): vira a meta de todos os meses
+    if (antiga && typeof antiga === 'object' && !('0' in antiga)) { const m = normMetaMes(antiga); return normMetasDash(Object.fromEntries(Array.from({ length: 12 }, (_, i) => [i, m]))); }
+  } catch (e) { toast(e.message, true); }
+  return normMetasDash(null);
+}
+// meta do período: faturamento = soma das metas dos meses; percentuais = média das metas preenchidas
+function metaDoPeriodo(mt, k, rs, a, b) {
+  const vals = []; for (let i = a; i <= b; i++) if (mt[i]?.[k] != null) vals.push(mt[i][k]);
+  if (!vals.length) return { meta: null, n: 0 };
+  return { meta: rs ? vals.reduce((x, y) => x + y, 0) : vals.reduce((x, y) => x + y, 0) / vals.length, n: vals.length };
+}
+
+// valFrac e metaFrac em 0..1; modo 'piso' (maior é melhor) ou 'teto' (menor é melhor).
+function velocimetroSVG(valFrac, metaFrac, cor, modo, temMeta) {
+  const R = 74, cx = 100, cy = 98, cl = x => Math.max(0, Math.min(1, x || 0));
+  const ang = f => Math.PI * (1 - cl(f)), pt = (f, rr) => [cx + rr * Math.cos(ang(f)), cy - rr * Math.sin(ang(f))];
+  const arc = (f0, f1, rr) => { const [x0, y0] = pt(f0, rr), [x1, y1] = pt(f1, rr); return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${rr} ${rr} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`; };
+  let extra = '';
+  if (temMeta) {
+    const m = cl(metaFrac);
+    const zonas = modo === 'teto'
+      ? [[0, m, '#86efac'], [m, Math.min(1, m * 1.1), '#fcd34d'], [Math.min(1, m * 1.1), 1, '#fca5a5']]
+      : [[0, m * 0.8, '#fca5a5'], [m * 0.8, m, '#fcd34d'], [m, 1, '#86efac']];
+    extra += zonas.filter(z => z[1] - z[0] > 0.001).map(z => `<path d="${arc(z[0], z[1], R + 11)}" fill="none" stroke="${z[2]}" stroke-width="3.5"/>`).join('');
+    const [t1x, t1y] = pt(m, R + 16), aM = ang(m), px = Math.cos(aM + Math.PI / 2) * 4.5, py = -Math.sin(aM + Math.PI / 2) * 4.5;
+    const [t2x, t2y] = pt(m, R + 23), [l1x, l1y] = pt(m, R + 7), [l2x, l2y] = pt(m, R - 7);
+    extra += `<line x1="${l1x.toFixed(1)}" y1="${l1y.toFixed(1)}" x2="${l2x.toFixed(1)}" y2="${l2y.toFixed(1)}" stroke="#2a2b2f" stroke-width="2.2" stroke-linecap="round"/>`
+      + `<path d="M ${t1x.toFixed(1)} ${t1y.toFixed(1)} L ${(t2x + px).toFixed(1)} ${(t2y + py).toFixed(1)} L ${(t2x - px).toFixed(1)} ${(t2y - py).toFixed(1)} Z" fill="#2a2b2f"/>`;
+  } else {
+    extra += `<path d="${arc(0, 1, R + 11)}" fill="none" stroke="#e4e4e7" stroke-width="2" stroke-dasharray="3 4"/>`;
+  }
+  let ticks = '';
+  for (let k = 0; k <= 20; k++) {
+    const f = k / 20, maior = k % 5 === 0, [a1, b1] = pt(f, R - 11), [a2, b2] = pt(f, R - (maior ? 18 : 14));
+    ticks += `<line x1="${a1.toFixed(1)}" y1="${b1.toFixed(1)}" x2="${a2.toFixed(1)}" y2="${b2.toFixed(1)}" stroke="${maior ? '#a1a1aa' : '#d4d4d8'}" stroke-width="${maior ? 1.4 : 1}"/>`;
+  }
+  const prog = cl(valFrac) * 100, rot = (cl(valFrac) * 180 - 90).toFixed(1), tinta = temMeta ? '#2a2b2f' : '#c4c4c9';
+  return `<svg class="mg-svg" viewBox="0 -2 200 108" aria-hidden="true">${extra}
+    <path d="${arc(0, 1, R)}" fill="none" stroke="#f0f0f2" stroke-width="12" stroke-linecap="round"/>
+    ${temMeta ? `<path class="mg-prog" d="${arc(0, 1, R)}" pathLength="100" fill="none" stroke="${cor}" stroke-width="12" stroke-linecap="round" stroke-dasharray="100 100" style="stroke-dashoffset:${(100 - prog).toFixed(2)}"/>` : ''}
+    ${ticks}
+    <g transform="translate(${cx},${cy})">${temMeta ? `<g class="mg-needle" style="transform:rotate(${rot}deg)"><path d="M -3.2 0 L 0 -${R - 8} L 3.2 0 Z" fill="${tinta}"/></g>` : ''}
+      <circle r="7" fill="${tinta}"/><circle r="2.6" fill="#fff"/></g>
+  </svg>`;
+}
+
+function secaoMetasDash(v, at, res, P) {
+  const mt = S.dash.metas || normMetasDash(null), nMeses = P.b - P.a + 1, rob = v.ROB;
+  const metasPer = Object.fromEntries(METAS_DASH.map(m => [m.k, metaDoPeriodo(mt, m.k, m.rs, P.a, P.b)]));
+  const temRec = rob > 0;
+  const fPct = x => Number.isFinite(x) ? x.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%' : '–';
+  const fRS = x => 'R$ ' + valorCurto(x);
+  const real = {
+    fat: rob,
+    cmv: temRec ? -(v.CMV + v.VEST) / rob * 100 : NaN,
+    mc: temRec ? v.MC / rob * 100 : NaN,
+    adm: temRec ? -v.ADM / rob * 100 : NaN,
+    ebitda: temRec ? v.EBITDA / rob * 100 : NaN,
+    liq: at.rec ? res / at.rec * 100 : NaN,
+  };
+  const cards = METAS_DASH.map(m => {
+    const r = real[m.k], { meta, n: nMet } = metasPer[m.k];
+    const temMeta = meta != null && Number.isFinite(r);
+    const fmt = m.rs ? fRS : fPct, fmtL = m.rs ? brl : fPct;
+    let cor = '#e4e4e7', status = '', svg;
+    if (!Number.isFinite(r)) status = `<span class="mg-status vazio" data-act="dashMetas">Sem receita no período</span>`;
+    else if (meta == null) status = `<span class="mg-status vazio" data-act="dashMetas" title="Cadastrar meta">+ Definir meta</span>`;
+    if (temMeta) {
+      let cls;
+      if (m.modo === 'piso') cls = r >= meta ? 'ok' : r >= meta * 0.8 ? 'warn' : 'bad';
+      else cls = r <= meta ? 'ok' : r <= meta * 1.1 ? 'warn' : 'bad';
+      cor = cls === 'ok' ? '#16a34a' : cls === 'warn' ? '#d97706' : '#dc2626';
+      if (m.rs) status = cls === 'ok' ? `<span class="mg-status ok">✓ Meta atingida · ${Math.round(r / meta * 100)}%</span>` : `<span class="mg-status ${cls}">${Math.round(r / meta * 100)}% da meta</span>`;
+      else {
+        const pp = Math.abs(r - meta).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' p.p.';
+        status = cls === 'ok' ? `<span class="mg-status ok">✓ ${m.modo === 'piso' ? 'Meta atingida' : 'Dentro do teto'}</span>`
+          : m.modo === 'piso' ? `<span class="mg-status ${cls}">▼ ${pp} abaixo da meta</span>` : `<span class="mg-status ${cls}">▲ ${pp} acima do teto</span>`;
+      }
+      const max = m.modo === 'piso' ? Math.max(meta * (m.rs ? 1.25 : 1.5), r * 1.15, 1) : Math.max(meta * 1.6, r * 1.15, 1);
+      svg = velocimetroSVG(r / max, meta / max, cor, m.modo, true);
+    } else svg = velocimetroSVG(0, 0, cor, m.modo, false);
+    const dica = m.modo === 'piso' ? 'Meta é piso: quanto maior, melhor' : 'Meta é teto: quanto menor, melhor';
+    return `<div class="mg-card" style="--mg-cor:${cor}">
+      <div class="mg-head"><div class="mg-titulo">${m.t}<span class="mg-ajuda">${m.ajuda}</span></div><span class="mg-tipo" title="${dica}">${m.modo === 'piso' ? '↑ Piso' : '↓ Teto'}</span></div>
+      ${svg}
+      <div class="mg-valor ${Number.isFinite(r) && r < 0 ? 'neg' : ''}" ${temMeta ? '' : 'style="color:#9a9ba0"'}>${Number.isFinite(r) ? fmt(r) : '–'}</div>
+      ${status}
+      <div class="mg-rodape">
+        <div class="mg-linha"><span class="mg-rot">Realizado</span><span class="mg-num" title="${Number.isFinite(r) ? fmtL(r) : ''}">${Number.isFinite(r) ? fmtL(r) : '–'}</span></div>
+        <div class="mg-linha"><span class="mg-rot">Meta${nMeses > 1 && meta != null ? ` <span title="${m.rs ? 'Soma' : 'Média'} das metas de ${nMet} de ${nMeses} meses do período">(${nMet}m)</span>` : ''}</span><span class="mg-num">${meta == null ? '–' : (m.modo === 'piso' ? '≥ ' : '≤ ') + fmtL(meta)}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+  const temAlguma = Object.values(mt).some(mm => METAS_DASH.some(m => mm[m.k] != null));
+  return `<section class="mg-sec">
+    <div class="dhead"><div><div class="graf-t">Metas do período</div><div class="dsub">${esc(P.rot)} de ${S.ano} · ${esc(siglaEmpresa(S.empresaVis) || nomeNaTela(S.empresaVis, ''))}${nMeses > 1 ? ' · metas somadas (faturamento) ou na média (%) dos meses do período' : ''}</div></div>
+      <button class="mini" data-act="dashMetas">${temAlguma ? '✏️ Editar metas' : '+ Definir metas'}</button></div>
+    <div class="mg-grid">${cards}</div>
+    ${temRec ? `<div class="mg-pe">Receita bruta do período: <b>${brl(rob)}</b>${Number.isFinite(v.PE) ? ` · ponto de equilíbrio: <b>${brl(v.PE)}</b>` : ''} · ▲ marca a meta no velocímetro</div>` : ''}
+  </section>`;
+}
+
+function abrirMetasDash() {
+  const mt = S.dash.metas || normMetasDash(null), emp = S.empresaVis, mesAt = hoje.getFullYear() === S.ano ? hoje.getMonth() : -1;
+  const val = (x, rs) => x == null ? '' : rs ? num2(x) : String(x).replace('.', ',');
+  abrirModal(`
+    <div class="mh" style="--ec:${esc(corEmpresa(emp))}">
+      <div><small>Metas mensais · ${esc(nomeNaTela(emp, 'DASHBOARD'))}</small><b>Metas de ${S.ano}</b></div>
+      <button class="ib x" data-act="fecharModal" title="Fechar (Esc)">✕</button>
+    </div>
+    <div class="mg-mt-wrap">
+      <table class="mg-mt">
+        <thead><tr><th>Mês</th>${METAS_DASH.map(m => `<th title="${m.modo === 'piso' ? 'mínimo desejado' : 'máximo aceitável'}">${m.t}<small>${m.rs ? 'R$' : '%'} · ${m.modo === 'piso' ? 'mínimo' : 'máximo'}</small></th>`).join('')}</tr></thead>
+        <tbody>
+          <tr class="mg-mt-todos"><td>Todos os meses<button class="mini" data-act="dashMetasAplicar" title="Copia os valores desta linha para os 12 meses">Aplicar ↓</button></td>
+            ${METAS_DASH.map(m => `<td><input id="mga_${m.k}" inputmode="decimal" placeholder="—"></td>`).join('')}</tr>
+          ${MESES_NOME.map((nm, i) => `<tr class="${i === mesAt ? 'atual' : ''}"><td>${nm}${i === mesAt ? ' <em>atual</em>' : ''}</td>
+            ${METAS_DASH.map(m => `<td><input id="mgm_${m.k}_${i}" inputmode="decimal" value="${val(mt[i]?.[m.k], m.rs)}" placeholder="sem meta"></td>`).join('')}</tr>`).join('')}
+        </tbody>
+      </table>
+      <p class="mg-metas-nota">Uma meta para cada mês. Percentuais sobre a receita bruta do mês (mesma base da DRE); margem líquida = resultado ÷ receitas, igual ao indicador do topo.
+        Deixe em branco para não acompanhar. Em períodos de vários meses (trimestre, ano…) o dashboard soma as metas de faturamento e faz a média dos percentuais.
+        Valem para ${esc(nomeNaTela(emp, ''))} em ${S.ano} — use as setas de ano no topo para outros anos.</p>
+    </div>
+    <div class="mf">
+      <button class="btn sec perigo" data-act="dashMetasLimpar">Limpar metas de ${S.ano}</button><span class="sp"></span>
+      <button class="btn sec" data-act="fecharModal">Cancelar</button>
+      <button class="btn" data-primary data-act="dashMetasSalvar">Salvar metas</button>
+    </div>`, 'm-metas');
+}
+function aplicarMetasTodosMeses() {
+  for (const m of METAS_DASH) {
+    const t = ($('mga_' + m.k)?.value || '').trim(); if (!t) continue;
+    for (let i = 0; i < 12; i++) { const el = $(`mgm_${m.k}_${i}`); if (el) el.value = t; }
+  }
+}
+async function salvarMetasDash(limpar = false) {
+  const o = {};
+  for (let i = 0; i < 12; i++) {
+    o[i] = {};
+    for (const m of METAS_DASH) { const t = limpar ? '' : ($(`mgm_${m.k}_${i}`)?.value || '').trim(); o[i][m.k] = t ? parseValor(t) : null; }
+  }
+  const n = normMetasDash(o);
+  try { await store.setParam(chaveMetasDash(S.empresaVis, S.ano), n); S.dash.metas = n; fecharModal(true); toast(limpar ? `Metas de ${S.ano} removidas` : `Metas de ${S.ano} salvas`); renderDash(); }
+  catch (e) { toast(e.message, true); }
+}
+
+/* ---------- painéis Contas a Pagar / Contas a Receber do período ---------- */
+// Total do período = lançamentos com data no período. A pagar/pago (a receber/recebido) = vencimento no período.
+function secaoContasDash(lancs, P) {
+  const naData = l => l.data_lancamento >= P.ini && l.data_lancamento <= P.fim;
+  const noVenc = l => vencimento(l) >= P.ini && vencimento(l) <= P.fim;
+  const soma = a => a.reduce((x, l) => x + Number(l.valor), 0);
+  const ico = rec => rec
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>';
+  const painel = rec => {
+    const meus = lancs.filter(l => (sinal(l) > 0) === rec), t = rec ? 'rec' : 'pag';
+    const doPer = meus.filter(naData), venc = meus.filter(noVenc);
+    const ab = venc.filter(emAberto), pg = venc.filter(l => !emAberto(l)), atr = ab.filter(l => vencimento(l) < HOJE);
+    const vAb = soma(ab), vPg = soma(pg), base = vAb + vPg, pq = base > 0 ? vPg / base * 100 : 0, pa = base > 0 ? 100 - pq : 0;
+    const rA = rec ? 'A receber' : 'A pagar', rQ = rec ? 'Recebido' : 'Pago', cA = rec ? '#d97706' : '#dc2626', cQ = '#16a34a';
+    const tile = (k, cor, rot, val, nota, alerta = false) => `<div class="cpr-tile" data-act="cprLista" data-t="${t}${k}" title="Ver os lançamentos">
+        <div class="cpr-tile-rot"><span class="cpr-dot" style="background:${cor}"></span>${rot}</div>
+        <div class="cpr-tile-val" style="color:${cor}">${brl(val)}</div><div class="cpr-tile-nota${alerta ? ' alerta' : ''}">${nota}</div></div>`;
+    return `<div class="cpr-panel ${rec ? 'receber' : 'pagar'}">
+      <div class="cpr-head"><div class="cpr-head-l"><div class="cpr-ico">${ico(rec)}</div>
+        <div><div class="cpr-titulo">Contas a ${rec ? 'Receber' : 'Pagar'}</div><div class="cpr-sub">${rec ? 'Receitas' : 'Despesas'} lançadas e ${rec ? 'recebimentos' : 'pagamentos'} do período</div></div></div>
+        <span class="cpr-per">${esc(P.rot)} ${S.ano}</span></div>
+      <div class="cpr-hero">
+        <div class="cpr-hero-l" data-act="cprLista" data-t="${t}Tot" title="Ver os lançamentos"><div class="cpr-hero-rot">Total ${rec ? 'a receber' : 'a pagar'} no período</div><div class="cpr-hero-val">${brl(soma(doPer))}</div></div>
+        <div class="cpr-qtd" data-act="cprLista" data-t="${t}Tot" title="Ver os lançamentos"><b>${doPer.length}</b><span>${doPer.length === 1 ? 'lançamento' : 'lançamentos'}</span></div>
+      </div>
+      <div><div class="cpr-bar-top"><span>${rQ}: <b style="color:${cQ}">${Math.round(pq)}%</b></span><span>${rA}: <b style="color:${cA}">${Math.round(pa)}%</b></span></div>
+        <div class="cpr-bar" title="${rQ} ${brl(vPg)} · ${rA} ${brl(vAb)}"><i style="width:${pq.toFixed(2)}%;background:${cQ}"></i><i style="width:${pa.toFixed(2)}%;background:${cA};opacity:.85"></i></div></div>
+      <div class="cpr-tiles">
+        ${tile('Ab', cA, rA, vAb, atr.length ? `⚠ ${brl(soma(atr))} vencido (${atr.length})` : `${ab.length} conta(s) · nada vencido`, atr.length > 0)}
+        ${tile('Pg', cQ, rQ, vPg, `${pg.length} conta(s) · por vencimento`)}
+        ${tile('Soma', '#7e22ce', `Falta ${rec ? 'a Receber/Recebido' : 'a Pagar/Pago'}`, base, `${rA} + ${rQ}`)}
+      </div>
+    </div>`;
+  };
+  return `<div class="cpr-wrap">${painel(false)}${painel(true)}</div>`;
+}
+function abrirListaContasDash(t) {
+  const P = S.dash.dados?.P; if (!P) return;
+  const pid = S.empresaVis === 'all' ? null : S.empresaVis, rec = t.startsWith('rec'), k = t.slice(3);
+  const lado = l => (sinal(l) > 0) === rec, noVenc = l => vencimento(l) >= P.ini && vencimento(l) <= P.fim;
+  const cfg = {
+    Tot:  { tit: `${rec ? 'Receitas' : 'Despesas'} lançadas no período`, ini: P.ini, fim: P.fim, pred: lado, ordem: undefined },
+    Ab:   { tit: rec ? 'A receber · vencimento no período' : 'A pagar · vencimento no período', pred: l => lado(l) && noVenc(l) && emAberto(l) },
+    Pg:   { tit: rec ? 'Recebido · vencimento no período' : 'Pago · vencimento no período', pred: l => lado(l) && noVenc(l) && !emAberto(l) },
+    Soma: { tit: rec ? 'A receber + recebido · vencimento no período' : 'A pagar + pago · vencimento no período', pred: l => lado(l) && noVenc(l) },
+  }[k];
+  if (!cfg) return;
+  abrirLista({ titulo: cfg.tit, sub: `${nomeNaTela(S.empresaVis, 'DASHBOARD')} · ${P.rot} de ${S.ano}`, cor: corEmpresa(S.empresaVis), pid,
+    ini: cfg.ini || `${S.ano - 1}-01-01`, fim: cfg.fim || P.fim, pred: cfg.pred, ordem: cfg.ordem === undefined && k === 'Tot' ? undefined : 'venc' });
 }
 
 function dicaDash(alvo, ev) {
@@ -4321,6 +5141,10 @@ function infoRelatorio() {
   if (v === 'fluxoAcum') return { t: 'Fluxo de Caixa Acumulado', emp: nomeNaTela(S.empresaVis, 'FLUXO ACUMULADO'), per: String(S.ano), cor: corEmpresa(S.empresaVis) };
   if (v === 'custos') return { t: 'Custos Fixos', emp: S.cf?.emp === 'all' ? 'Todas as empresas' : nomeEmpresa(S.cf?.emp), per: '' };
   if (v === 'fluxo') return { t: 'Fluxo de Caixa Diário', emp: nomeNaTela(S.empresaVis, 'FLUXO DE CAIXA', 'FLUXO DE CAIXA ACUMULADO'), per, cor: corEmpresa(S.empresaVis) };
+  if (v === 'projecao') {
+    const oc = new Set(pjVis().ocultos);
+    return { t: 'Projeção da DRE', emp: nomeNaTela(S.empresaVis, 'DRE'), cor: corEmpresa(S.empresaVis), per: `${S.ano}${oc.size ? ' · meses: ' + MESES.filter((_, i) => !oc.has(i)).join(', ') : ''}` };
+  }
   if (v === 'dre') {
     const oc = mesesOcultosDRE();
     return { t: 'DRE - Demonstrativo de Resultados', emp: nomeNaTela(S.empresaVis, 'DRE'), cor: corEmpresa(S.empresaVis),
@@ -4366,7 +5190,7 @@ function limparTabela(t) {
   const so = t.querySelectorAll('select'), sc = c.querySelectorAll('select');
   sc.forEach((s, i) => s.replaceWith(document.createTextNode(so[i].selectedOptions[0]?.text ?? '')));
   const io = t.querySelectorAll('input'), ic = c.querySelectorAll('input');
-  ic.forEach((x, i) => { if (!io[i].closest('tr.entrada') && io[i].type !== 'checkbox') x.replaceWith(document.createTextNode(io[i].value + (io[i].classList.contains('mk-in') ? '%' : ''))); });
+  ic.forEach((x, i) => { if (!io[i].closest('tr.entrada') && io[i].type !== 'checkbox') x.replaceWith(document.createTextNode(io[i].classList.contains('pj-in') && !io[i].value ? '–' : io[i].value + (io[i].classList.contains('mk-in') || (io[i].classList.contains('pj-in') && io[i].classList.contains('pct')) ? '%' : ''))); });
   c.querySelectorAll('tr.entrada, .caret, img, button, input').forEach(e => e.remove());
   if (t.querySelector('td.acoes')) {
     c.querySelectorAll('td.acoes').forEach(e => e.remove());
@@ -4400,6 +5224,7 @@ function analiseBfx() {
 }
 // seções do relatório: [{ titulo, nota, el }]
 function secoesPDF() {
+  if (S.view === 'projecao') return secoesPDFProjecao();
   const v = S.view, tabs = [...document.querySelectorAll('#main .tabwrap table')];
   if (!tabs.length && v === 'cadastros' && S.cadTab === 'grupos_dre') return [{ titulo: 'Estrutura da DRE', el: tabelaGruposDRE() }];
   if (v === 'bancos' && S.bk.aba === 'fluxo') return [{ titulo: `Fluxo de caixa diário · ${S.bk.fxDados.V.rot} · ${fmtMes(S.bk.fx.mes)}`, nota: analiseBfx(), el: tabelaBfxPDF() }];
@@ -4412,6 +5237,7 @@ function secoesPDF() {
 }
 
 async function gerarPDF(orient) {
+  S.pdfOrient = orient;
   $('pdfMenu')?.classList.remove('on');
   toast('Gerando PDF…');
   try { await libsPDF(); } catch (e) { return toast(e.message, true); }
@@ -5185,6 +6011,11 @@ const ACOES = {
   mSalvar: () => salvarNaJanela(),
   mExcluir: () => excluirNaJanela(EDL?.l, EDL?.depois),
   pdVer: () => { fecharModal(true); abrirLista({ titulo: 'Contas em aberto', sub: 'Todas as empresas · vencidas e próximas', ini: `${hoje.getFullYear() - 1}-01-01`, fim: addDias(HOJE, 120), pred: emAberto, ordem: 'venc' }); },
+  dashMetas: () => abrirMetasDash(),
+  dashMetasSalvar: () => salvarMetasDash(false),
+  dashMetasLimpar: () => salvarMetasDash(true),
+  dashMetasAplicar: () => aplicarMetasTodosMeses(),
+  cprLista: d => abrirListaContasDash(d.t),
   abLista: d => {
     const pid = S.empresaVis === 'all' ? null : S.empresaVis, t = d.t;
     const pred = { pagar: l => emAberto(l) && sinal(l) < 0, receber: l => emAberto(l) && sinal(l) > 0, venc: l => situacao(l) === 'vencido',
@@ -5351,6 +6182,25 @@ const ACOES = {
   },
   pdfMenu: () => $('pdfMenu').classList.toggle('on'),
   pdf: d => gerarPDF(d.o),
+  pjMes: d => { const s = new Set(pjVis().ocultos), m = Number(d.m); s.has(m) ? s.delete(m) : s.add(m); if (s.size >= 12) return toast('Deixe pelo menos um mês visível.', true); pjSetVis({ ocultos: [...s].sort((a, b) => a - b) }); renderProjecao(); },
+  pjMeses: d => {
+    const com = S.pj.real.comDados, todos = [...Array(12).keys()];
+    const vis = { todos, mov: todos.filter(m => com.has(m)), s1: [0, 1, 2, 3, 4, 5], s2: [6, 7, 8, 9, 10, 11] }[d.p];
+    if (!vis.length) return toast('Não há meses com realizado.', true);
+    pjSetVis({ ocultos: todos.filter(m => !vis.includes(m)) }); renderProjecao();
+  },
+  pjOpt: d => { const v = pjVis(); pjSetVis({ [d.o]: !v[d.o] }); renderProjecao(); },
+  pjVarModo: d => { pjSetVis({ varModo: d.v }); renderProjecao(); },
+  pjEditar: async () => { const D = S.pj; if (!D || D.emp === 'all') return; if (D.editando) await pjGravar(); D.editando = !D.editando; renderProjecao(); },
+  pjModo: d => pjAlternarModo(d.k),
+  pjRep: d => pjRepetir(d.k),
+  pjCopiarMes: () => pjAbrirCopiarMes(),
+  pjCopiarMesOk: () => pjCopiarMesOk(),
+  pjCmMarcar: d => pjCmMarcar(d.p),
+  pjCopiarAno: () => pjAbrirCopiarAno(),
+  pjCopiarAnoOk: () => pjCopiarAnoOk(),
+  pjLimpar: () => pjLimpar(),
+  pjExcel: () => pjExcel(),
   menu: () => document.body.classList.toggle('menu-on'),
   atualizar: async (d, el) => {
     const bt = document.querySelector('.atu-btn'); bt?.classList.add('girando');
@@ -5368,6 +6218,9 @@ const ACOES = {
   },
 };
 const MUDANCAS = {
+  pjVal: el => pjSetVal(el),
+  pjCmOrigem: () => pjCmMarcar('seg'),
+  pjCaAviso: () => pjCaAviso(),
   tfAtualizar: () => atualizarTr(),
   tfData: () => carregarSaldosTr(),
   pcGrupo: () => pcGrupoMudou(),
@@ -5398,7 +6251,7 @@ const MUDANCAS = {
   },
   mkIgnorar: el => { S.mk.prm.ignorarAtual = el.checked; salvarMarkup(el.checked ? 'Mês atual fora da média.' : 'Mês atual incluído na média.'); },
   mkBase: el => { S.mkBase = el.value; atualizarSimulador(); },
-  dashPer: el => { S.dash.per = el.value; viewDash(); },
+  dashPer: el => { S.dash.per = el.value; if (/^m\d+$/.test(el.value)) S.mes = Number(el.value.slice(1)); viewDash(); },
   fAj: el => { S.filtro.aj = el.checked; renderLinhas(); },
   persCol: el => {
     const l = cfgTela(el.dataset.t).lista; l.find(c => c.k === el.dataset.k).vis = el.checked;
