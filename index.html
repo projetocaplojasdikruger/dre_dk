@@ -250,18 +250,53 @@ tr.saldoant td{background:#eef3f5 !important;font-weight:700}
 .ori.p{width:18px;height:24px}.ori.l{width:24px;height:18px}
 .usuario{font-weight:700;color:var(--teal);font-size:12px;white-space:nowrap}
 .usuario::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px}
-.login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(160deg,#4a4b50,#2f3034);border-top:5px solid var(--orange)}
+/* ---------- login: vitrine + formulário ---------- */
+.login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(380px,.85fr);background:#26272b;border-top:5px solid var(--orange)}
+.lg-vit{position:relative;overflow:hidden;color:#fff;padding:56px 64px;display:flex;flex-direction:column;justify-content:center;gap:26px;
+  background:radial-gradient(circle at 18% 12%,rgba(243,112,33,.42),transparent 46%),radial-gradient(circle at 95% 105%,rgba(243,112,33,.22),transparent 40%),linear-gradient(150deg,#3a3b40 0%,#26272b 60%,#1f2023 100%)}
+.lg-vit::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(180deg,#000,transparent 85%);pointer-events:none}
+.lg-vit>*{position:relative}
+.lg-selo{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#ffd2b5;background:rgba(243,112,33,.14);border:1px solid rgba(243,112,33,.45);padding:6px 12px;border-radius:20px}
+.lg-selo i{width:7px;height:7px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 4px rgba(243,112,33,.25)}
+.lg-tit{margin:0;font-size:clamp(30px,3.4vw,50px);line-height:1.08;font-weight:800;letter-spacing:-.8px;max-width:640px}
+.lg-tit em{font-style:normal;color:var(--orange);background:linear-gradient(90deg,#ff9a4d,#f37021);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.lg-sub{margin:0;font-size:16px;line-height:1.6;color:#c9cacf;max-width:560px}
+.lg-frase{min-height:24px;font-size:14px;color:#fff;font-weight:600;display:flex;align-items:center;gap:10px;transition:opacity .5s}
+.lg-frase::before{content:'';width:26px;height:2px;background:var(--orange);flex:none}
+.lg-frase.some{opacity:0}
+.lg-ben{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:640px}
+.lg-ben li{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:13px 14px;backdrop-filter:blur(2px)}
+.lg-ben svg{width:34px;height:34px;flex:none;padding:7px;border-radius:9px;background:rgba(243,112,33,.16);color:#ff9a4d}
+.lg-ben b{display:block;font-size:13.5px;margin-bottom:2px}
+.lg-ben span{font-size:12px;color:#aeafb5;line-height:1.4}
+.lg-graf{position:absolute;right:-20px;bottom:-10px;width:min(46%,420px);opacity:.5;pointer-events:none}
+.lg-form{background:#f6f6f8;display:grid;place-items:center;padding:36px 24px}
+.login form{background:#fff;padding:34px 32px 24px;border-radius:16px;width:min(390px,92vw);display:flex;flex-direction:column;gap:13px;box-shadow:0 20px 50px rgba(0,0,0,.12);border-top:5px solid var(--orange)}
+.login-logo{text-align:center}.login-logo img{width:200px;max-width:75%}
+.login-ola{text-align:center;margin:2px 0 4px}
+.login-ola b{display:block;font-size:20px;color:var(--text)}
+.login-ola span{font-size:12.5px;color:var(--muted)}
 .login-t{text-align:center;color:var(--muted);font-weight:600;letter-spacing:.5px;margin-bottom:6px}
-.login form{background:#fff;padding:30px 30px 22px;border-radius:12px;width:min(370px,92vw);display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,.35);border-top:5px solid var(--orange)}
-.login-logo{text-align:center}.login-logo img{width:220px;max-width:80%}
 .login label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:12px;color:var(--teal)}
 .login .senha{position:relative;display:block}.login .senha input{width:100%;padding-right:40px}
 .login .ver{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:transparent;font-size:15px;opacity:.6}
-.login .btn{padding:11px;font-size:14px}.login .btn:disabled{opacity:.7}
-.login-rod{text-align:center;color:var(--muted);font-size:11px;margin-top:4px}
+.login .btn{padding:12px;font-size:14.5px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 16px rgba(243,112,33,.32);transition:transform .15s,box-shadow .15s}
+.login .btn:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(243,112,33,.38)}
+.login .btn:disabled{opacity:.7;transform:none}
+.login-rod{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--muted);font-size:11.5px;margin-top:2px}
+.login-rod svg{width:13px;height:13px;color:var(--green)}
+.login-copy{text-align:center;color:#a1a2a8;font-size:11px;margin-top:14px}
 .login .brand{color:var(--teal-d);font-size:26px;text-align:center}
-.login input{border:1px solid #cfd0d4;border-radius:6px;padding:10px 12px;font-size:14px}
+.login input{border:1px solid #cfd0d4;border-radius:8px;padding:11px 12px;font-size:14px}
 .login input:focus{outline:2px solid var(--orange);outline-offset:-1px;border-color:var(--orange)}
+@media (max-width:1100px){.lg-vit{padding:44px 40px}.lg-ben{grid-template-columns:1fr}.lg-graf{display:none}}
+@media (max-width:860px){
+  .login{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .lg-vit{padding:30px 22px 26px;gap:14px}
+  .lg-tit{font-size:28px}.lg-sub{font-size:14px}
+  .lg-ben,.lg-frase{display:none}
+  .lg-form{padding:22px 14px 30px;align-items:start}
+}
 .login .erro{color:var(--red);font-size:12px;min-height:16px}
 #toast{position:fixed;right:18px;bottom:18px;background:#263238;color:#fff;padding:10px 16px;border-radius:6px;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;z-index:50;max-width:360px}
 #toast.on{opacity:1;transform:none}
@@ -7021,19 +7056,67 @@ async function sha256(txt) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 }
+// frases que se alternam na vitrine do login
+const FRASES_LOGIN = [
+  'Quem conhece seus números conduz o próprio crescimento.',
+  'Caixa organizado hoje é tranquilidade amanhã.',
+  'Decisões com dados, não com palpites.',
+  'Cada lançamento conta a história do seu resultado.',
+  'Lucro é consequência de controle.',
+];
+let fraseLoginT = null;
+const ICO_LOGIN = {
+  caixa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>',
+  dre: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  grupos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>',
+  contas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15l2 2 4-4"/></svg>',
+  cadeado: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+};
+// gráfico decorativo (sem números): colunas subindo e linha de tendência
+const grafLogin = () => { const h = [38, 52, 46, 64, 58, 78, 72, 96, 90, 118]; return `<svg class="lg-graf" viewBox="0 0 420 170" aria-hidden="true">
+  ${h.map((v, i) => `<rect x="${12 + i * 40}" y="${160 - v}" width="24" height="${v}" rx="5" fill="rgba(255,255,255,${0.10 + i * 0.025})"/>`).join('')}
+  <polyline points="${h.map((v, i) => `${24 + i * 40},${150 - v}`).join(' ')}" fill="none" stroke="#f37021" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="${24 + 9 * 40}" cy="${150 - 118}" r="7" fill="#f37021" stroke="#fff" stroke-width="3"/></svg>`; };
+function saudacaoLogin() { const h = new Date().getHours(); return h < 12 ? 'Bom dia!' : h < 18 ? 'Boa tarde!' : 'Boa noite!'; }
+
 function renderLogin(msg = '', usuario = '') {
+  clearInterval(fraseLoginT);
+  let iFrase = Math.floor(Math.random() * FRASES_LOGIN.length);
   $('app').innerHTML = `
     <div class="login">
-      <form id="loginForm" autocomplete="on">
-        <div class="login-logo"><img src="${BRAND.logoG}" alt="C@P Consultoria"></div>
-        <div class="login-t">Sistema Financeiro</div>
-        <label>Usuário<input id="l_user" value="${esc(usuario)}" placeholder="admin" required autocomplete="username" autocapitalize="off"></label>
-        <label>Senha<span class="senha"><input type="password" id="l_senha" placeholder="••••••••" required autocomplete="current-password"><button type="button" class="ver" id="l_ver" title="Mostrar senha">👁</button></span></label>
-        <div class="erro">${esc(msg)}</div>
-        <button class="btn" type="submit" id="l_ok">Entrar</button>
-        <div class="login-rod">C@P Consultoria · ${MODO_SUPABASE ? 'acesso seguro' : 'modo demonstração'}</div>
-      </form>
+      <section class="lg-vit">
+        <span class="lg-selo"><i></i>C@P Consultoria · Gestão Financeira</span>
+        <h1 class="lg-tit">Seu caixa <em>sob controle</em>.<br>Suas decisões com <em>segurança</em>.</h1>
+        <p class="lg-sub">Lançamentos, fluxo de caixa, DRE e metas em um só lugar — para enxergar o resultado da empresa todos os dias e agir antes que o problema apareça.</p>
+        <div class="lg-frase" id="lgFrase">${esc(FRASES_LOGIN[iFrase])}</div>
+        <ul class="lg-ben">
+          <li>${ICO_LOGIN.caixa}<div><b>Fluxo de caixa em tempo real</b><span>Saldo do dia, do mês e acumulado, por banco e por empresa.</span></div></li>
+          <li>${ICO_LOGIN.dre}<div><b>DRE e projeções</b><span>Do faturamento ao lucro, mês a mês, com ponto de equilíbrio.</span></div></li>
+          <li>${ICO_LOGIN.grupos}<div><b>Onde está cada real</b><span>Despesas e receitas por grupo e categoria, comparadas ao ano anterior.</span></div></li>
+          <li>${ICO_LOGIN.contas}<div><b>Nada vence sem aviso</b><span>Contas a pagar e a receber, vencidas e dos próximos dias.</span></div></li>
+        </ul>
+        ${grafLogin()}
+      </section>
+      <section class="lg-form">
+        <div>
+          <form id="loginForm" autocomplete="on">
+            <div class="login-logo"><img src="${BRAND.logoG}" alt="C@P Consultoria"></div>
+            <div class="login-ola"><b>${saudacaoLogin()}</b><span>Acesse o Sistema Financeiro</span></div>
+            <label>Usuário<input id="l_user" value="${esc(usuario)}" placeholder="seu usuário" required autocomplete="username" autocapitalize="off"></label>
+            <label>Senha<span class="senha"><input type="password" id="l_senha" placeholder="••••••••" required autocomplete="current-password"><button type="button" class="ver" id="l_ver" title="Mostrar senha">👁</button></span></label>
+            <div class="erro">${esc(msg)}</div>
+            <button class="btn" type="submit" id="l_ok">Entrar no sistema <span aria-hidden="true">→</span></button>
+            <div class="login-rod">${ICO_LOGIN.cadeado}${MODO_SUPABASE ? 'Acesso seguro · seus dados protegidos' : 'Modo demonstração'}</div>
+          </form>
+          <div class="login-copy">© ${new Date().getFullYear()} C@P Consultoria · Sistema Financeiro</div>
+        </div>
+      </section>
     </div>`;
+  fraseLoginT = setInterval(() => {
+    const el = $('lgFrase'); if (!el) return clearInterval(fraseLoginT);
+    el.classList.add('some');
+    setTimeout(() => { iFrase = (iFrase + 1) % FRASES_LOGIN.length; el.textContent = FRASES_LOGIN[iFrase]; el.classList.remove('some'); }, 500);
+  }, 5000);
   (usuario ? $('l_senha') : $('l_user')).focus();
   $('l_ver').addEventListener('click', () => { const i = $('l_senha'); i.type = i.type === 'password' ? 'text' : 'password'; i.focus(); });
   $('loginForm').addEventListener('submit', async e => {
