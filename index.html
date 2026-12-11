@@ -967,6 +967,7 @@ table.ls.imp td input[type=checkbox],table.ls.imp th input[type=checkbox]{width:
 @keyframes mgNeedle{from{transform:rotate(-90deg)}}
 .mg-valor{text-align:center;font-size:19px;font-weight:800;color:var(--text);letter-spacing:-.3px;line-height:1.1;margin-top:-4px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mg-valor.neg{color:var(--neg)}
+.mg-valor.longo{font-size:clamp(12px,1.05vw,16px);white-space:normal;overflow-wrap:anywhere}
 .mg-status{align-self:center;display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
 .mg-status.ok{color:#15803d;background:#dcfce7}.mg-status.warn{color:#b45309;background:#fef3c7}.mg-status.bad{color:#b91c1c;background:#fee2e2}
 .mg-status.vazio{color:var(--muted);background:#f4f4f5;border:1px dashed #cfd0d4;cursor:pointer}
@@ -1056,6 +1057,39 @@ table.ls.imp td input[type=checkbox],table.ls.imp th input[type=checkbox]{width:
   table.dre td.l{min-width:190px}
   .contas{grid-template-columns:1fr}
 }
+
+
+/* ---------- análise por grupo e categoria ---------- */
+.an-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--ac,var(--orange));border-radius:10px;padding:8px 12px;margin-bottom:12px;scroll-margin-top:76px}
+.an-trilha{display:flex;flex-wrap:wrap;align-items:center;gap:2px;min-width:0}
+.an-trilha button{border:0;background:transparent;padding:6px 10px;border-radius:6px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:7px;max-width:100%}
+.an-trilha button:hover{background:var(--orange-l);color:var(--orange-d)}
+.an-trilha button.on{color:var(--text);font-weight:800;background:#f3f3f5;cursor:default}
+.an-trilha .sep{color:#b9bac0;font-weight:700}
+.an-trilha i{width:9px;height:9px;border-radius:2px;display:inline-block;flex:none}
+.an-sel{display:flex;flex-wrap:wrap;gap:10px}
+.an-sel label{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+.an-sel select{border:1px solid #bfc8ce;border-radius:4px;padding:6px 8px;background:#fff;max-width:320px;font-size:13px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--text)}
+.an-tipo button.d.on{color:#c2410c}.an-tipo button.r.on{color:#1667b7}
+.an-kpis .kp.an-maior .v{font-size:15px;line-height:1.25;margin:6px 0 6px;letter-spacing:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.an-kpis .kp .d b.neg{color:var(--neg)}.an-kpis .kp .d b.pos{color:var(--pos)}
+.an-leitura{background:#fff;border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:10px;padding:10px 14px;margin:0 0 14px;line-height:1.55;font-size:13px}
+.an-leitura>b:first-child{color:var(--orange-d);margin-right:4px}
+.an-leg{flex-wrap:wrap;row-gap:4px}
+.dcard .hit.drill{cursor:pointer}
+.an-tab-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0 8px;font-size:14px}
+.an-tab-h .filtros{font-size:13px}
+table.an .gdot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px;vertical-align:0}
+table.an th small{display:block;font-weight:400;font-size:10px;opacity:.85;letter-spacing:0}
+table.an td.l{max-width:420px;overflow:hidden;text-overflow:ellipsis}
+table.an tr.it td.l{font-weight:500}
+table.an td.clk{cursor:pointer}
+table.an td.clk:hover{outline:1px dashed var(--orange);outline-offset:-2px}
+.an-ir{margin-left:8px;border:1px solid #d5d6da;background:#fff;color:var(--muted);border-radius:10px;font-size:10.5px;font-weight:700;padding:1px 8px;vertical-align:1px;opacity:0;transition:opacity .12s}
+.an-ir:hover{border-color:var(--orange);color:var(--orange-d);background:var(--orange-l)}
+table.an tr:hover .an-ir,.an-ir:focus{opacity:1}
+@media (hover:none){.an-ir{opacity:1}}
+@media (max-width:760px){.an-sel,.an-sel label{width:100%}.an-sel select{flex:1;max-width:none;min-width:0}}
 
 /* =================== VERSÃO MOBILE =================== */
 .menu-btn{display:none;border:1px solid var(--line);background:#fff;border-radius:8px;width:40px;height:38px;font-size:20px;line-height:1;color:var(--teal-d)}
@@ -1605,6 +1639,7 @@ const S = {
   dre: { pct: true, abertos: new Set(), dados: null },
   bk: { sel: 'all', ini: null, fim: null, empresa: '', tipo: '', busca: '' },
   gdre: { modo: 'estrutura', busca: '', filtro: '' },
+  an: { tipo: 'DESPESA', per: 'ano', cmp: 'aa', grupo: null, conta: null, sit: 'todos', ord: 'valor', meses: true, calor: true, abertos: new Set(), tabelas: new Set(), dados: null },
 };
 const M = { banco: {}, grupo: {}, plano: {}, gdre: {}, planilha: {} };
 
@@ -1642,7 +1677,7 @@ const gruposOrdenados = () => [...S.grupos].sort((a, b) => {
 
 /* ============================== LAYOUT ============================== */
 const VIEWS = [
-  ['dash', 'Dashboard'], ['lancamentos', 'Lançamentos'], ['custos', 'Custos Fixos'], ['fluxo', 'Fluxo de Caixa'], ['fluxoAcum', 'Fluxo Acumulado'], ['dre', 'DRE'], ['projecao', 'Projeção DRE'], ['markup', 'Markup'],
+  ['dash', 'Dashboard'], ['lancamentos', 'Lançamentos'], ['custos', 'Custos Fixos'], ['fluxo', 'Fluxo de Caixa'], ['fluxoAcum', 'Fluxo Acumulado'], ['dre', 'DRE'], ['analise', 'Grupos e Categorias'], ['projecao', 'Projeção DRE'], ['markup', 'Markup'],
   ['bancos', 'Bancos'], ['transferencias', 'Transferências'], ['cadastros', 'Cadastros'],
 ];
 const CAD_TABS = [['plano_contas', 'Plano de Contas'], ['grupos', 'Grupos (Classificação)'], ['grupos_dre', 'Grupos DRE'], ['bancos', 'Bancos'], ['planilhas', 'Empresas']];
@@ -1684,6 +1719,7 @@ async function rerender() {
   if (v === 'fluxo') return viewFluxo();
   if (v === 'fluxoAcum') return viewFluxoAcum();
   if (v === 'dre') return viewDRE();
+  if (v === 'analise') return viewAnalise();
   if (v === 'projecao') return viewProjecao();
   if (v === 'bancos') return viewBancos();
   if (v === 'transferencias') return viewTransferencias();
@@ -1766,6 +1802,7 @@ function renderLocal() {
   else if (v === 'fluxo') renderFluxo();
   else if (v === 'fluxoAcum') renderFluxoAcum();
   else if (v === 'dre') renderDRE();
+  else if (v === 'analise') renderAnalise();
   else if (v === 'projecao') renderProjecao();
   else if (v === 'bancos') { if (S.bk.aba === 'fluxo') renderBancosShell(renderBkFluxo()); else renderBancos(); }
   else if (v === 'transferencias') renderTransferencias();
@@ -3562,7 +3599,7 @@ function calcMarkup() {
 function graficoMarkup(meses) {
   const com = meses.filter(x => x.dados);
   if (!com.length) return '';
-  const W = largGraf(12), H = Math.round(Math.min(260, Math.max(200, W * 0.22))), L = 52, R = W < 560 ? 90 : 120, T = 14, B = 30;
+  const W = largGraf(12), H = Math.round(Math.min(300, Math.max(240, W * 0.24))), L = 52, R = W < 560 ? 90 : 120, T = 28, B = 46;
   const series = [
     { k: 'mult', n: 'Necessário', c: CORM.nec },
     { k: 'usado', n: 'Usado', c: CORM.usado },
@@ -3583,10 +3620,22 @@ function graficoMarkup(meses) {
     g += pts.map(([px, py]) => `<circle cx="${px}" cy="${py}" r="4.5" fill="${s.c}" stroke="#fff" stroke-width="2"/>`).join('');
     fins.push({ y: pts.at(-1)[1], x: pts.at(-1)[0], n: s.n, c: s.c });
   }
+  // valor de cada ponto (sem abreviar): o mais alto do mês em cima, os outros embaixo, sem encavalar
+  const fP = v => v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+  for (const p of com) {
+    const ps = series.filter(se => Number.isFinite(p[se.k])).map(se => ({ py: y(p[se.k] * 100), t: fP(p[se.k] * 100), c: se.c })).sort((a, b) => a.py - b.py);
+    let ult = -Infinity;
+    ps.forEach((q, i) => {
+      let ly = i === 0 ? q.py - 9 : Math.max(q.py + 17, ult + 12);
+      if (i === 0 && ps[1] && ps[1].py - q.py < 14) ly = q.py - 9;
+      ult = ly;
+      g += `<text x="${x(p.m)}" y="${ly.toFixed(1)}" font-size="10.5" font-weight="700" fill="${q.c}" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3" ${FONTE}>${q.t}</text>`;
+    });
+  }
   // rótulos no fim das linhas, afastados para não encavalar
   fins.sort((a, b) => a.y - b.y);
   for (let i = 1; i < fins.length; i++) if (fins[i].y - fins[i - 1].y < 16) fins[i].y = fins[i - 1].y + 16;
-  const xr = Math.max(...fins.map(f => f.x)) + 12;
+  const xr = Math.max(...fins.map(f => f.x)) + 30;
   g += fins.map(f => `<rect x="${xr}" y="${f.y - 5}" width="10" height="10" rx="2" fill="${f.c}"/><text x="${xr + 15}" y="${f.y + 4}" font-size="12" fill="${CORD.txt}" font-weight="600" ${FONTE}>${f.n}</text>`).join('');
   g += meses.map(p => `<rect class="hit" x="${x(p.m) - (W - L - R) / 24}" y="${T}" width="${(W - L - R) / 12}" height="${H - T - B}" fill="transparent" tabindex="0" ${dt(`${MESES_NOME[p.m]} de ${S.ano}`,
     p.dados ? [[pct(p.mult), 'multiplicador necessário', CORM.nec], [pct(p.usado), 'multiplicador usado', CORM.usado], [pct(p.real), 'multiplicador praticado', CORM.real], [pct(p.lucroProj), 'lucro projetado com o usado', '']] : [[pct(p.usado), 'multiplicador usado', CORM.usado], ['sem vendas', 'no mês', '']])}/>`).join('');
@@ -3747,9 +3796,24 @@ const gradeY = (sc, y, L, R, W) => {
   let g = '';
   for (let v = sc.lo; v <= sc.hi + sc.passo / 2; v += sc.passo)
     g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${Math.abs(v) < 1e-6 ? CORD.zero : CORD.grade}" stroke-width="${Math.abs(v) < 1e-6 ? 1.2 : 1}"/>`
-       + `<text x="${L - 8}" y="${y(v) + 4}" font-size="12" fill="${CORD.mut}" text-anchor="end" ${FONTE}>${valorCurto(v)}</text>`;
+       + `<text x="${L - 8}" y="${y(v) + 4}" font-size="11" fill="${CORD.mut}" text-anchor="end" ${FONTE}>${numEixo(v)}</text>`;
   return g;
 };
+/* ---------- rótulos de dados: valor completo (sem "mil" / "mi") em todos os gráficos ---------- */
+// Deitado quando cabe na largura da coluna; em pé (girado) quando não cabe. O gráfico reserva o espaço.
+const numEixo = v => Math.round(v).toLocaleString('pt-BR');
+const largTxt = (t, fs) => String(t).length * fs * 0.58;
+const margemEixo = (sc, min = 52) => { let w = 0; for (let v = sc.lo; v <= sc.hi + sc.passo / 2; v += sc.passo) w = Math.max(w, largTxt(numEixo(v), 11)); return Math.max(min, Math.ceil(w + 14)); };
+const ROT_FS = 10.5;
+const comValor = vals => vals.filter(v => Number.isFinite(v) && Math.abs(v) > 0.004);
+const rotEmPe = (vals, larg, fs = ROT_FS, fmt = num2) => comValor(vals).some(v => largTxt(fmt(v), fs) > larg - 3);
+const espRot = (vals, emPe, fs = ROT_FS, fmt = num2) => { const c = comValor(vals); if (!c.length) return 0; return emPe ? Math.ceil(Math.max(...c.map(v => largTxt(fmt(v), fs)))) + 8 : fs + 8; };
+function rotuloCol(x, yv, yb, v, emPe, { fs = ROT_FS, cor = CORD.txt, peso = 600, extra = '', fmt = num2 } = {}) {
+  if (!Number.isFinite(v) || Math.abs(v) < 0.005) return '';
+  const t = fmt(v), baixo = yv > yb;          // barra para baixo (valor negativo): rótulo embaixo
+  if (!emPe) return `<text x="${x.toFixed(1)}" y="${(baixo ? yv + fs + 3 : yv - 5).toFixed(1)}" font-size="${fs}" font-weight="${peso}" fill="${cor}" text-anchor="middle" ${extra} ${FONTE}>${t}</text>`;
+  return `<text transform="translate(${(x + fs * 0.36).toFixed(1)},${(baixo ? yv + 5 : yv - 5).toFixed(1)}) rotate(-90)" font-size="${fs}" font-weight="${peso}" fill="${cor}" text-anchor="${baixo ? 'end' : 'start'}" ${extra} ${FONTE}>${t}</text>`;
+}
 // largura real do gráfico (em px) dentro do cartão: o texto do gráfico fica sempre em 11-12px, em qualquer tela
 function largGraf(span) {
   const m = ($('main')?.clientWidth || innerWidth) - (innerWidth <= 760 ? 24 : 36);
@@ -3764,6 +3828,7 @@ window.addEventListener('resize', () => {
     larguraAnt = innerWidth;
     if (S.view === 'dash' && S.dash.dados) renderDash();
     else if (S.view === 'markup' && S.mk) renderMarkup();
+    else if (S.view === 'analise' && S.an.dados) renderAnalise();
   }, 250);
 });
 // dados da dica (lidos com textContent, nunca como HTML)
@@ -3877,15 +3942,17 @@ function renderDash() {
 
   // ---------- 1. Receitas x despesas por mês ----------
   const g1 = (() => {
-    const W = largGraf(12), H = Math.round(Math.min(250, Math.max(190, W * 0.2))), L = 58, R = 12, T = 12, B = 30;
-    if (!recM.some(v => v) && !despM.some(v => v)) return semDados(W, H);
-    const sc = escala(0, Math.max(...recM, ...despM)), y = v => T + (H - T - B) * (sc.hi - v) / (sc.hi - sc.lo);
-    const gw = (W - L - R) / 12, bw = Math.min(28, gw * 0.32);
+    const W = largGraf(12), Hp = Math.round(Math.min(250, Math.max(190, W * 0.2))), R = 12, B = 30;
+    if (!recM.some(v => v) && !despM.some(v => v)) return semDados(W, Hp);
+    const sc = escala(0, Math.max(...recM, ...despM)), L = margemEixo(sc, 58), gw = (W - L - R) / 12, bw = Math.min(28, gw * 0.32);
+    const todos = [...recM, ...despM], fs = Math.max(7, Math.min(ROT_FS, gw / 2 - 1.5)), fm = Math.min(12, gw / 2.1), emPe = rotEmPe(todos, gw / 2, fs), T = 8 + espRot(todos, emPe, fs), H = Hp + T - 12;
+    const y = v => T + (H - T - B) * (sc.hi - v) / (sc.hi - sc.lo);
     let marcas = '', hits = '';
     for (let m = 0; m < 12; m++) {
       const cx = L + gw * (m + 0.5), op = noPer(m) ? '' : 'opacity="0.3"';
       marcas += barV(cx - bw - 1, bw, y(0), y(recM[m]), CORD.rec, op) + barV(cx + 1, bw, y(0), y(despM[m]), CORD.desp, op)
-        + `<text x="${cx}" y="${H - 9}" font-size="12" fill="${noPer(m) ? CORD.txt : CORD.mut}" font-weight="${noPer(m) ? 700 : 400}" text-anchor="middle" ${FONTE}>${MESES[m]}</text>`;
+        + rotuloCol(cx - 1 - bw / 2, y(recM[m]), y(0), recM[m], emPe, { fs, extra: op && 'opacity="0.6"' }) + rotuloCol(cx + 1 + bw / 2, y(despM[m]), y(0), despM[m], emPe, { fs, extra: op && 'opacity="0.6"' })
+        + `<text x="${cx}" y="${H - 9}" font-size="${fm}" fill="${noPer(m) ? CORD.txt : CORD.mut}" font-weight="${noPer(m) ? 700 : 400}" text-anchor="middle" ${FONTE}>${MESES[m]}</text>`;
       hits += `<rect class="hit" x="${L + gw * m}" y="${T}" width="${gw}" height="${H - T - B}" fill="transparent" tabindex="0" ${dt(`${MESES_NOME[m]} de ${S.ano}`, [[brl(recM[m]), 'receitas', CORD.rec], [brl(despM[m]), 'despesas', CORD.desp], [brl(recM[m] - despM[m]), 'resultado', '']])}/>`;
     }
     return `<svg class="grafico" viewBox="0 0 ${W} ${H}" role="img" aria-label="Receitas e despesas por mês"><rect width="${W}" height="${H}" fill="#fff"/>${gradeY(sc, y, L, R, W)}${marcas}${hits}</svg>`;
@@ -3898,50 +3965,59 @@ function renderDash() {
     ['Desp. ADM', v.ADM], ['EBITDA', v.EBITDA, 'tot'], ['Financeiro', v.RFIN], ['Dívidas', v.EMP + v.POS + v.CAPT], ['Geração de caixa', v.GER, 'tot']]
     .filter(([, val, t]) => t || Math.abs(val) > 0.5);
   const g2 = (() => {
-    const W = largGraf(6), H = Math.round(Math.min(290, Math.max(230, W * 0.45))), L = 54, R = 10, T = 22, B = 46;
-    if (!at.n) return semDados(W, H);
+    const W = largGraf(6), Hp = Math.round(Math.min(290, Math.max(230, W * 0.45))), R = 10;
+    if (!at.n) return semDados(W, Hp);
     let acc = 0; const barras = passos.map(([rot, val, t]) => { const de = t ? 0 : acc, ate = t ? val : acc + val; acc = t ? val : acc + val; return { rot, val, de, ate, t }; });
     const sc = escala(Math.min(...barras.flatMap(b => [b.de, b.ate])), Math.max(...barras.flatMap(b => [b.de, b.ate])));
-    const y = q => T + (H - T - B) * (sc.hi - q) / (sc.hi - sc.lo), gw = (W - L - R) / barras.length, bw = Math.min(34, gw * 0.62);
+    const L = margemEixo(sc, 54), gw = (W - L - R) / barras.length, bw = Math.min(34, gw * 0.62);
+    const vals = barras.map(b => b.val), emPe = rotEmPe(vals, gw), esp = espRot(vals, emPe);
+    const temBaixo = barras.some(b => b.val < 0), T = 8 + esp, B = 46 + (temBaixo ? esp : 0), H = Hp + esp + (temBaixo ? esp : 0) - 14;
+    const y = q => T + (H - T - B) * (sc.hi - q) / (sc.hi - sc.lo);
     let s = gradeY(sc, y, L, R, W);
     barras.forEach((b, i) => {
       const x = L + gw * i + (gw - bw) / 2, cor = b.t ? CORD.tot : b.val >= 0 ? CORD.rec : CORD.desp;
       const top = Math.min(y(b.de), y(b.ate)), h = Math.max(1, Math.abs(y(b.de) - y(b.ate)));
       s += b.t ? barV(x, bw, y(0), y(b.ate), cor) : `<rect x="${x}" y="${top}" width="${bw}" height="${h}" rx="2" fill="${cor}"/>`;
       if (i < barras.length - 1) s += `<line x1="${x + bw}" x2="${x + gw}" y1="${y(b.ate)}" y2="${y(b.ate)}" stroke="${CORD.zero}" stroke-dasharray="2 2"/>`;
-      const estreito = gw < 44, ly = b.val >= 0 || b.t ? top - 6 : top + h + 13;
-      if (estreito && !b.t) { s += `<rect class="hit" x="${L + gw * i}" y="${T}" width="${gw}" height="${H - T - B}" fill="transparent" tabindex="0" ${dt(b.rot, [[brl(b.val), b.val >= 0 ? 'soma' : 'subtrai', b.val >= 0 ? CORD.rec : CORD.desp]])}/>`; return; }
-      s += `<text x="${x + bw / 2}" y="${ly}" font-size="11" font-weight="${b.t ? 700 : 400}" fill="${CORD.txt}" text-anchor="middle" ${FONTE}>${valorCurto(b.val)}</text>`;
-      const pal = b.rot.split(' ');
-      s += `<text x="${x + bw / 2}" y="${H - 28}" font-size="11" fill="${CORD.mut}" text-anchor="middle" ${FONTE}>${esc(pal[0])}</text>` + (pal[1] ? `<text x="${x + bw / 2}" y="${H - 14}" font-size="11" fill="${CORD.mut}" text-anchor="middle" ${FONTE}>${esc(pal.slice(1).join(' '))}</text>` : '');
+      // valor completo: subtotais na ponta da barra; somas em cima; subtrações embaixo
+      s += b.t ? rotuloCol(x + bw / 2, y(b.ate), y(0), b.val, emPe, { peso: 700 })
+        : b.val >= 0 ? rotuloCol(x + bw / 2, top, top + 1, b.val, emPe) : rotuloCol(x + bw / 2, top + h, top + h - 1, b.val, emPe);
+      const estreito = gw < 44;
+      if (!(estreito && !b.t)) {
+        const pal = b.rot.split(' ');
+        s += `<text x="${x + bw / 2}" y="${H - 28}" font-size="11" fill="${CORD.mut}" text-anchor="middle" ${FONTE}>${esc(pal[0])}</text>` + (pal[1] ? `<text x="${x + bw / 2}" y="${H - 14}" font-size="11" fill="${CORD.mut}" text-anchor="middle" ${FONTE}>${esc(pal.slice(1).join(' '))}</text>` : '');
+      }
       s += `<rect class="hit" x="${L + gw * i}" y="${T}" width="${gw}" height="${H - T - B}" fill="transparent" tabindex="0" ${dt(b.rot, [[brl(b.val), b.t ? 'subtotal' : b.val >= 0 ? 'soma' : 'subtrai', b.t ? CORD.tot : b.val >= 0 ? CORD.rec : CORD.desp], ...(v.ROB ? [[pct(b.val / v.ROB), 'da receita bruta', '']] : [])])}/>`;
     });
-    return `<svg class="grafico" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cascata do faturamento ao resultado">${`<rect width="${W}" height="${H}" fill="#fff"/>`}${s}</svg>`;
+    return `<svg class="grafico" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cascata do faturamento ao resultado"><rect width="${W}" height="${H}" fill="#fff"/>${s}</svg>`;
   })();
   const t2 = `<table class="zebra"><thead><tr><th>Etapa</th><th>Valor</th><th>% receita bruta</th></tr></thead><tbody>${passos.map(([r, val, t]) => `<tr><td>${t ? `<b>${esc(r)}</b>` : esc(r)}</td><td class="r ${clsSinal(val)}">${num2(val)}</td><td class="r">${v.ROB ? pct(val / v.ROB) : '–'}</td></tr>`).join('')}</tbody></table>`;
 
   // ---------- 3. Resultado mensal ----------
   const resM = recM.map((r, m) => r - despM[m]);
   const g3 = (() => {
-    const W = largGraf(6), H = Math.round(Math.min(290, Math.max(220, W * 0.45))), L = 54, R = 10, T = 14, B = 30;
-    if (!resM.some(x => x)) return semDados(W, H);
-    const sc = escala(Math.min(...resM), Math.max(...resM)), y = q => T + (H - T - B) * (sc.hi - q) / (sc.hi - sc.lo);
-    const gw = (W - L - R) / 12, bw = Math.min(26, gw * 0.6);
+    const W = largGraf(6), Hp = Math.round(Math.min(290, Math.max(220, W * 0.45))), R = 10;
+    if (!resM.some(x => x)) return semDados(W, Hp);
+    const sc = escala(Math.min(...resM), Math.max(...resM)), L = margemEixo(sc, 54), gw = (W - L - R) / 12, bw = Math.min(26, gw * 0.6);
+    const fs = Math.max(7, Math.min(ROT_FS, gw - 2)), fm = Math.min(11, gw / 2.1), emPe = rotEmPe(resM, gw, fs), esp = espRot(resM, emPe, fs), temPos = resM.some(r => r > 0.004), temNeg = resM.some(r => r < -0.004);
+    const T = 6 + (temPos ? esp : 8), B = 30 + (temNeg ? esp : 0), H = Hp + (temPos ? esp : 8) + (temNeg ? esp : 0) - 14;
+    const y = q => T + (H - T - B) * (sc.hi - q) / (sc.hi - sc.lo);
     let s = gradeY(sc, y, L, R, W);
     resM.forEach((r, m) => {
       const x = L + gw * m + (gw - bw) / 2, op = noPer(m) ? '' : 'opacity="0.3"';
-      s += barV(x, bw, y(0), y(r), r >= 0 ? CORD.rec : CORD.desp, op)
-        + `<text x="${x + bw / 2}" y="${H - 9}" font-size="11" fill="${noPer(m) ? CORD.txt : CORD.mut}" font-weight="${noPer(m) ? 700 : 400}" text-anchor="middle" ${FONTE}>${MESES[m]}</text>`
+      s += barV(x, bw, y(0), y(r), r >= 0 ? CORD.rec : CORD.desp, op) + rotuloCol(x + bw / 2, y(r), y(0), r, emPe, { fs, extra: op && 'opacity="0.6"' })
+        + `<text x="${x + bw / 2}" y="${H - 9}" font-size="${fm}" fill="${noPer(m) ? CORD.txt : CORD.mut}" font-weight="${noPer(m) ? 700 : 400}" text-anchor="middle" ${FONTE}>${MESES[m]}</text>`
         + `<rect class="hit" x="${L + gw * m}" y="${T}" width="${gw}" height="${H - T - B}" fill="transparent" tabindex="0" ${dt(`${MESES_NOME[m]} de ${S.ano}`, [[brl(r), r >= 0 ? 'lucro' : 'prejuízo', r >= 0 ? CORD.rec : CORD.desp], [recM[m] ? pct(r / recM[m]) : '–', 'margem', '']])}/>`;
     });
-    return `<svg class="grafico" viewBox="0 0 ${W} ${H}" role="img" aria-label="Resultado mensal">${`<rect width="${W}" height="${H}" fill="#fff"/>`}${s}</svg>`;
+    return `<svg class="grafico" viewBox="0 0 ${W} ${H}" role="img" aria-label="Resultado mensal"><rect width="${W}" height="${H}" fill="#fff"/>${s}</svg>`;
   })();
   const t3 = `<table class="zebra"><thead><tr><th>Mês</th><th>Resultado</th><th>Margem</th></tr></thead><tbody>${resM.map((r, m) => `<tr><td>${MESES_NOME[m]}</td><td class="r ${clsSinal(r)}">${num2(r)}</td><td class="r">${recM[m] ? pct(r / recM[m]) : '–'}</td></tr>`).join('')}</tbody></table>`;
 
   // ---------- barras horizontais ordenadas ----------
   const ranking = (itens, cor, total, rotTot, comLogo = false) => {
-    const W = largGraf(6), LBL = W < 520 ? (comLogo ? 140 : 130) : W > 900 ? 300 : comLogo ? 200 : 230, R = W < 520 ? 92 : 112, rowH = 28, T = 6;
+    const W = largGraf(6), LBL = W < 520 ? (comLogo ? 140 : 130) : W > 900 ? 300 : comLogo ? 200 : 230, rowH = 28, T = 6;
     if (!itens.length) return semDados(W, 200);
+    const R = Math.ceil(Math.max(...itens.map(i => largTxt(num2(i.v), 12) + (total ? largTxt('  ' + pct(i.v / total), 12) : 0)))) + 14;
     const H = T + itens.length * rowH + 6, maxV = Math.max(...itens.map(i => Math.abs(i.v))), minV = Math.min(0, ...itens.map(i => i.v));
     const x0 = LBL + (minV < 0 ? (W - LBL - R) * (-minV) / (maxV - minV) : 0), sx = q => x0 + (W - LBL - R) * q / (maxV - minV || 1);
     let s = minV < 0 ? `<line x1="${x0}" x2="${x0}" y1="${T}" y2="${H - 6}" stroke="${CORD.zero}"/>` : '';
@@ -3950,7 +4026,7 @@ function renderDash() {
       if (comLogo && it.logo) s += `<image href="${it.logo}" x="0" y="${yy + 6}" width="18" height="18"/>`;
       s += `<text x="${comLogo ? 24 : 0}" y="${yy + 19}" font-size="12" fill="${CORD.txt}" ${FONTE}>${esc(nome)}</text>`
         + barH(yy + 7, 16, sx(0), sx(it.v), c)
-        + `<text x="${Math.max(sx(it.v), x0) + 6}" y="${yy + 19}" font-size="12" font-weight="700" fill="${CORD.txt}" ${FONTE}>${valorCurto(it.v)}${total ? `<tspan font-weight="400" fill="${CORD.mut}">  ${pct(it.v / total)}</tspan>` : ''}</text>`
+        + `<text x="${Math.max(sx(it.v), x0) + 6}" y="${yy + 19}" font-size="12" font-weight="700" fill="${CORD.txt}" ${FONTE}>${num2(it.v)}${total ? `<tspan font-weight="400" fill="${CORD.mut}">  ${pct(it.v / total)}</tspan>` : ''}</text>`
         + `<rect class="hit" x="0" y="${yy}" width="${W}" height="${rowH}" fill="transparent" tabindex="0" ${dt(it.n, [[brl(it.v), rotTot, c], ...(total ? [[pct(it.v / total), 'do total', '']] : [])])}/>`;
     });
     return `<svg class="grafico" viewBox="0 0 ${W} ${H}" role="img"><rect width="${W}" height="${H}" fill="#fff"/>${s}</svg>`;
@@ -4070,7 +4146,7 @@ function secaoMetasDash(v, at, res, P) {
   const metasPer = Object.fromEntries(METAS_DASH.map(m => [m.k, metaDoPeriodo(mt, m.k, m.rs, P.a, P.b)]));
   const temRec = rob > 0;
   const fPct = x => Number.isFinite(x) ? x.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%' : '–';
-  const fRS = x => 'R$ ' + valorCurto(x);
+  const fRS = x => brl(x);
   const real = {
     fat: rob,
     cmv: temRec ? -(v.CMV + v.VEST) / rob * 100 : NaN,
@@ -4104,7 +4180,7 @@ function secaoMetasDash(v, at, res, P) {
     return `<div class="mg-card" style="--mg-cor:${cor}">
       <div class="mg-head"><div class="mg-titulo">${m.t}<span class="mg-ajuda">${m.ajuda}</span></div><span class="mg-tipo" title="${dica}">${m.modo === 'piso' ? '↑ Piso' : '↓ Teto'}</span></div>
       ${svg}
-      <div class="mg-valor ${Number.isFinite(r) && r < 0 ? 'neg' : ''}" ${temMeta ? '' : 'style="color:#9a9ba0"'}>${Number.isFinite(r) ? fmt(r) : '–'}</div>
+      <div class="mg-valor ${Number.isFinite(r) && r < 0 ? 'neg' : ''} ${Number.isFinite(r) && fmt(r).length > 12 ? 'longo' : ''}" ${temMeta ? '' : 'style="color:#9a9ba0"'}>${Number.isFinite(r) ? fmt(r) : '–'}</div>
       ${status}
       <div class="mg-rodape">
         <div class="mg-linha"><span class="mg-rot">Realizado</span><span class="mg-num" title="${Number.isFinite(r) ? fmtL(r) : ''}">${Number.isFinite(r) ? fmtL(r) : '–'}</span></div>
@@ -4240,6 +4316,366 @@ function dicaDash(alvo, ev) {
 }
 function esconderDicaDash(card) { if (!card) return; card.querySelector('.tip').hidden = true; card.querySelectorAll('.hit.on').forEach(h => h.classList.remove('on')); }
 
+/* ================== ANÁLISE POR GRUPO E CATEGORIA ================== */
+// Despesas (ou receitas) por grupo (classificação) e por categoria (plano de contas), em três níveis:
+// todos os grupos → um grupo (suas categorias) → uma categoria (suas descrições).
+// Mostra composição, evolução mês a mês contra o ano anterior, maiores variações e uma tabela detalhada.
+// Usa a data do lançamento (igual à DRE e ao Dashboard); pode considerar só o que já foi pago/recebido.
+const AN_PAL = ['#2a78d6', '#eb6834', '#1baf7a', '#8e5bd6', '#e0a400'];
+const AN_OUTROS = '#b9bac0', AN_ANT = '#cfd0d5', AN_PIORA = '#d64545', AN_MELHORA = '#2f9e5b';
+const corAn = () => S.an.tipo === 'RECEITA' ? CORD.rec : CORD.desp;
+const anNivel = () => S.an.conta ? 3 : S.an.grupo ? 2 : 1;
+const anChaveItem = l => normTxt(l.item) || '—';
+const anChave = n => n === 1 ? (l => grupoDoPlano(l.plano_conta_id)?.id ?? 0) : n === 2 ? (l => l.plano_conta_id) : anChaveItem;
+const anSitOk = l => S.an.sit !== 'pagos' || !emAberto(l);
+const anNoEscopo = l => {
+  const g = grupoDoPlano(l.plano_conta_id);
+  return g?.tipo === S.an.tipo && (!S.an.grupo || g.id === S.an.grupo) && (!S.an.conta || l.plano_conta_id === S.an.conta) && anSitOk(l);
+};
+const anPalavra = (plural = true) => S.an.tipo === 'RECEITA' ? (plural ? 'receitas' : 'receita') : (plural ? 'despesas' : 'despesa');
+function anNomeEscopo() {
+  if (S.an.conta) return planoLabel(S.an.conta);
+  if (S.an.grupo) return M.grupo[S.an.grupo]?.nome ?? '';
+  return `Todas as ${anPalavra()}`;
+}
+
+function periodoAn() {
+  const [k, rot, a, b] = PERIODOS.find(p => p[0] === S.an.per) || PERIODOS[0];
+  const len = b - a + 1, A = S.ano;
+  const ini = `${A}-${pad(a + 1)}-01`, fim = `${A}-${pad(b + 1)}-${pad(ultimoDia(A, b))}`;
+  let cini, cfim;
+  if (S.an.cmp === 'aa') { cini = `${A - 1}-${pad(a + 1)}-01`; cfim = `${A - 1}-${pad(b + 1)}-${pad(ultimoDia(A - 1, b))}`; }
+  else { cini = isoData(new Date(A, a - len, 1)); cfim = isoData(new Date(A, a, 0)); }
+  const mi = Number(cini.slice(5, 7)) - 1, yi = cini.slice(0, 4), mf = Number(cfim.slice(5, 7)) - 1, yf = cfim.slice(0, 4);
+  const cRot = len === 12 && mi === 0 ? yi : len === 1 ? `${MESES_NOME[mi]}/${yi}` : `${MESES[mi]}${yi !== yf ? '/' + yi : ''} a ${MESES[mf]}/${yf}`;
+  return { k, rot, a, b, len, ini, fim, cini, cfim, cRot, pRot: len === 1 ? `${rot}/${A}` : `${rot} de ${A}` };
+}
+
+async function viewAnalise() {
+  const pid = S.empresaVis === 'all' ? null : S.empresaVis;
+  let lancs = [];
+  try { lancs = await store.lancs({ ini: `${S.ano - 1}-01-01`, fim: `${S.ano}-12-31`, planilha_id: pid }); }
+  catch (e) { toast(e.message, true); }
+  if (S.an.grupo && !M.grupo[S.an.grupo]) S.an.grupo = null;
+  if (S.an.conta && !M.plano[S.an.conta]) S.an.conta = null;
+  S.an.dados = { lancs };
+  renderAnalise();
+}
+
+// soma por chave: meses do ano (cur), do ano anterior (prev), total no período (tot) e no período de comparação (cmp)
+function anAgregar(lancs, chave, P) {
+  const z = () => Array(12).fill(0), out = new Map(), A = String(S.ano), A0 = String(S.ano - 1);
+  for (const l of lancs) {
+    const k = chave(l), d = l.data_lancamento, v = Number(l.valor) || 0;
+    let o = out.get(k);
+    if (!o) out.set(k, o = { k, cur: z(), prev: z(), tot: 0, cmp: 0, n: 0, nome: '' });
+    if (!o.nome && chave === anChaveItem) o.nome = String(l.item ?? '').trim();
+    const y = d.slice(0, 4), m = Number(d.slice(5, 7)) - 1;
+    if (y === A) o.cur[m] += v; else if (y === A0) o.prev[m] += v;
+    if (d >= P.ini && d <= P.fim) { o.tot += v; o.n++; }
+    if (d >= P.cini && d <= P.cfim) o.cmp += v;
+  }
+  return [...out.values()];
+}
+function anNomear(nivel, o) {
+  if (nivel === 1) { const g = M.grupo[o.k]; return { ...o, n: g?.nome ?? 'Sem grupo', cor: corGrupo(g), v: o.tot }; }
+  if (nivel === 2) return { ...o, n: planoLabel(o.k) || 'Sem categoria', v: o.tot };
+  return { ...o, n: o.nome || '(sem descrição)', v: o.tot };
+}
+const anComValor = o => Math.abs(o.tot) > 0.004 || Math.abs(o.cmp) > 0.004;
+function anOrdenar(lista, nivel) {
+  if (S.an.ord !== 'cod') return [...lista].sort((a, b) => b.tot - a.tot || b.cmp - a.cmp);
+  const og = Object.fromEntries(gruposOrdenados().map((g, i) => [g.id, i]));
+  const chave = o => nivel === 1 ? String(og[o.k] ?? 999).padStart(4, '0') : nivel === 2 ? (M.plano[o.k]?.codigo ?? 'z') : o.n;
+  return [...lista].sort((a, b) => chave(a).localeCompare(chave(b), 'pt-BR', { numeric: true, sensitivity: 'base' }));
+}
+const anTop = (arr, n) => {
+  const o = [...arr].filter(i => i.v > 0.004).sort((a, b) => b.v - a.v);
+  if (o.length <= n) return o;
+  const resto = o.slice(n - 1).reduce((a, i) => a + i.v, 0);
+  return [...o.slice(0, n - 1), { n: `Outros (${o.length - n + 1})`, v: resto, outros: true }];
+};
+
+/* ---------- gráficos ---------- */
+const cartaoAn = (id, tit, sub, svg, tabela, span, legenda = '') => `
+  <section class="graf dcard s${span}" id="${id}">
+    <div class="dhead"><div><div class="graf-t">${tit}</div><div class="dsub">${sub}</div></div>
+      <button class="mini" data-act="anTab" data-id="${id}">${S.an.tabelas.has(id) ? 'Ver gráfico' : 'Ver tabela'}</button></div>
+    ${legenda}
+    ${S.an.tabelas.has(id) ? `<div class="tabwrap dtab">${tabela}</div>` : svg}
+    <div class="tip" hidden></div>
+  </section>`;
+const anCorte = (t, mx) => t.length > mx ? t.slice(0, mx - 1) + '…' : t;
+// corta o rótulo para caber em "px" pixels (texto de 12px; maiúsculas são mais largas)
+const anCortePx = (t, px) => { const mai = (t.match(/[A-ZÀ-Ý0-9]/g) || []).length / Math.max(1, t.length); return anCorte(t, Math.floor(px / (6.4 + 1.4 * mai))); };
+
+// barras horizontais ordenadas; com "drill" o clique abre o nível seguinte
+function anRanking(itens, total, drill, cor) {
+  const W = largGraf(6), LBL = W < 520 ? 130 : W > 900 ? 300 : 220, rowH = 28, T = 6;
+  if (!itens.length) return semDados(W, 200);
+  const R = Math.ceil(Math.max(...itens.map(i => largTxt(num2(i.v), 12) + (total ? largTxt('  ' + pct(i.v / total), 12) : 0)))) + 14;
+  const H = T + itens.length * rowH + 6, maxV = Math.max(...itens.map(i => i.v), 1);
+  const sx = q => LBL + Math.max(20, W - LBL - R) * Math.max(0, q) / maxV;
+  let s = '';
+  itens.forEach((it, i) => {
+    const yy = T + i * rowH, c = it.outros ? AN_OUTROS : cor;
+    const act = drill && !it.outros ? `data-act="anIr" data-${drill}="${esc(it.k)}"` : '';
+    s += `<text x="0" y="${yy + 19}" font-size="12" fill="${CORD.txt}" ${FONTE}>${esc(anCortePx(it.n, LBL - 10))}</text>` + barH(yy + 7, 16, sx(0), sx(it.v), c)
+      + `<text x="${sx(it.v) + 6}" y="${yy + 19}" font-size="12" font-weight="700" fill="${CORD.txt}" ${FONTE}>${num2(it.v)}${total ? `<tspan font-weight="400" fill="${CORD.mut}">  ${pct(it.v / total)}</tspan>` : ''}</text>`
+      + `<rect class="hit ${act ? 'drill' : ''}" x="0" y="${yy}" width="${W}" height="${rowH}" fill="transparent" tabindex="0" ${act} ${dt(it.n, [[brl(it.v), 'no período', c], ...(total ? [[pct(it.v / total), 'do total', '']] : []), ...(act ? [['', 'clique para detalhar', '']] : [])])}/>`;
+  });
+  return `<svg class="grafico" viewBox="0 0 ${W} ${H}" role="img"><rect width="${W}" height="${H}" fill="#fff"/>${s}</svg>`;
+}
+
+// 12 meses do ano escolhido x ano anterior, com o valor completo em cada coluna
+function anEvolucao(T, P, cor) {
+  const W = largGraf(12), Hp = Math.round(Math.min(260, Math.max(200, W * 0.2))), R = 12, B = 30;
+  if (!T.cur.some(v => v) && !T.prev.some(v => v)) return semDados(W, Hp);
+  const sc = escala(0, Math.max(...T.cur, ...T.prev)), L = margemEixo(sc, 58), gw = (W - L - R) / 12, bw = Math.min(26, gw * 0.32);
+  const todos = [...T.cur, ...T.prev], fs = Math.max(7, Math.min(ROT_FS, gw / 2 - 1.5)), fm = Math.min(12, gw / 2.1), emPe = rotEmPe(todos, gw / 2, fs), Tp = 8 + espRot(todos, emPe, fs), H = Hp + Tp - 12;
+  const y = v => Tp + (H - Tp - B) * (sc.hi - v) / (sc.hi - sc.lo);
+  let s = gradeY(sc, y, L, R, W), hits = '';
+  for (let m = 0; m < 12; m++) {
+    const cx = L + gw * (m + 0.5), noPer = m >= P.a && m <= P.b, op = noPer ? '' : 'opacity="0.3"';
+    const c = T.cur[m], p = T.prev[m], vr = p > 0.004 ? (c - p) / p : NaN;
+    s += barV(cx - bw - 1, bw, y(0), y(p), AN_ANT, op) + barV(cx + 1, bw, y(0), y(c), cor, op)
+      + rotuloCol(cx - 1 - bw / 2, y(p), y(0), p, emPe, { fs, cor: CORD.mut, peso: 500, extra: op && 'opacity="0.6"' }) + rotuloCol(cx + 1 + bw / 2, y(c), y(0), c, emPe, { fs, peso: 700, extra: op && 'opacity="0.6"' })
+      + `<text x="${cx}" y="${H - 9}" font-size="${fm}" fill="${noPer ? CORD.txt : CORD.mut}" font-weight="${noPer ? 700 : 400}" text-anchor="middle" ${FONTE}>${MESES[m]}</text>`;
+    hits += `<rect class="hit drill" x="${L + gw * m}" y="${Tp}" width="${gw}" height="${H - Tp - B}" fill="transparent" tabindex="0" data-act="anMes" data-m="${m}" ${dt(`${MESES_NOME[m]}`,
+      [[brl(c), String(S.ano), cor], [brl(p), String(S.ano - 1), AN_ANT], ...(Number.isFinite(vr) ? [[(vr > 0 ? '+' : '') + pct(vr), 'variação', '']] : []), ['', 'clique para analisar só este mês', '']])}/>`;
+  }
+  return `<svg class="grafico" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolução mensal"><rect width="${W}" height="${H}" fill="#fff"/>${s}${hits}</svg>`;
+}
+
+// maiores aumentos e reduções contra o período de comparação (barras divergentes)
+function anVariacoes(lst, P, rec, drill) {
+  const W = largGraf(6);
+  if (!lst.length) return semDados(W, 200, 'Sem variações no período');
+  const fD = d => (d > 0 ? '+' : '') + num2(d);
+  const rowH = 28, T = 6, H = T + lst.length * rowH + 6, LBL = W < 520 ? 120 : W > 900 ? 280 : 200, R = 10;
+  const maxA = Math.max(...lst.map(i => Math.abs(i.d)), 1), temPos = lst.some(i => i.d > 0), temNeg = lst.some(i => i.d < 0);
+  const rotMax = Math.ceil(Math.max(...lst.map(i => largTxt(fD(i.d), 12)))) + 10;
+  const area = W - LBL - R, x0 = temPos && temNeg ? LBL + area / 2 : temPos ? LBL + 4 : W - R - 4;
+  const alc = Math.max(20, (temPos && temNeg ? area / 2 : area - 4) - rotMax), sx = q => x0 + alc * q / maxA;
+  let s = `<line x1="${x0}" x2="${x0}" y1="${T}" y2="${H - 4}" stroke="${CORD.zero}"/>`;
+  lst.forEach((it, i) => {
+    const yy = T + i * rowH, piora = rec ? it.d < 0 : it.d > 0, c = piora ? AN_PIORA : AN_MELHORA;
+    const act = drill ? `data-act="anIr" data-${drill}="${esc(it.k)}"` : '';
+    const vp = it.cmp > 0.004 ? (it.d > 0 ? '+' : '') + pct(it.d / it.cmp) : 'novo';
+    s += `<text x="0" y="${yy + 19}" font-size="12" fill="${CORD.txt}" ${FONTE}>${esc(anCortePx(it.n, LBL - 10))}</text>` + barH(yy + 7, 16, x0, sx(it.d), c)
+      + `<text x="${it.d > 0 ? sx(it.d) + 5 : sx(it.d) - 5}" y="${yy + 19}" font-size="12" font-weight="700" fill="${CORD.txt}" text-anchor="${it.d > 0 ? 'start' : 'end'}" ${FONTE}>${fD(it.d)}</text>`
+      + `<rect class="hit ${act ? 'drill' : ''}" x="0" y="${yy}" width="${W}" height="${rowH}" fill="transparent" tabindex="0" ${act} ${dt(it.n,
+        [[brl(it.tot), P.pRot, CORD.tot], [brl(it.cmp), P.cRot, AN_ANT], [(it.d > 0 ? '+' : '') + brl(it.d), `${piora ? 'piora' : 'melhora'} (${vp})`, c], ...(act ? [['', 'clique para detalhar', '']] : [])])}/>`;
+  });
+  return `<svg class="grafico" viewBox="0 0 ${W} ${H}" role="img" aria-label="Maiores variações"><rect width="${W}" height="${H}" fill="#fff"/>${s}</svg>`;
+}
+
+// composição de cada mês: as 5 maiores + outros, empilhadas; total completo no topo e o valor de cada parte quando cabe
+function anComposicao(series, P) {
+  const W = largGraf(12), Hp = Math.round(Math.min(270, Math.max(210, W * 0.21))), R = 12, B = 30;
+  const tot = MESES.map((_, m) => series.reduce((a, s) => a + s.v[m], 0));
+  if (!tot.some(v => v > 0.004)) return semDados(W, Hp);
+  const sc = escala(0, Math.max(...tot)), L = margemEixo(sc, 58), gw = (W - L - R) / 12, bw = Math.min(38, gw * 0.56);
+  const fs = Math.max(7, Math.min(ROT_FS, gw - 2)), fm = Math.min(12, gw / 2.1), emPe = rotEmPe(tot, gw, fs), Tp = 8 + espRot(tot, emPe, fs), H = Hp + Tp - 12;
+  const y = v => Tp + (H - Tp - B) * (sc.hi - v) / (sc.hi - sc.lo);
+  let s = gradeY(sc, y, L, R, W), hits = '';
+  for (let m = 0; m < 12; m++) {
+    const x = L + gw * m + (gw - bw) / 2, noPer = m >= P.a && m <= P.b, op = noPer ? '' : 'opacity="0.3"';
+    let acc = 0;
+    series.forEach(se => {
+      const v = se.v[m]; if (v <= 0.004) return;
+      const y1 = y(acc + v), y0 = y(acc), h = Math.max(0.5, y0 - y1), t = num2(v), lw = largTxt(t, 9.5);
+      const corT = se.c === AN_OUTROS || se.c === '#e0a400' ? CORD.txt : '#fff';
+      s += `<rect x="${x}" y="${y1}" width="${bw}" height="${h}" fill="${se.c}" ${op}/>` + (h > 2 ? `<line x1="${x}" x2="${x + bw}" y1="${y1}" y2="${y1}" stroke="#fff" stroke-width="1"/>` : '');
+      if (lw <= bw - 4 && h >= 13) s += `<text x="${x + bw / 2}" y="${y1 + h / 2 + 3.3}" font-size="9.5" font-weight="600" fill="${corT}" text-anchor="middle" ${op} ${FONTE}>${t}</text>`;
+      else if (lw <= h - 4 && bw >= 13) s += `<text transform="translate(${(x + bw / 2 + 3.3).toFixed(1)},${(y1 + h / 2).toFixed(1)}) rotate(-90)" font-size="9.5" font-weight="600" fill="${corT}" text-anchor="middle" ${op} ${FONTE}>${t}</text>`;
+      acc += v;
+    });
+    s += rotuloCol(x + bw / 2, y(tot[m]), y(0), tot[m], emPe, { fs, peso: 700, extra: op && 'opacity="0.6"' })
+      + `<text x="${x + bw / 2}" y="${H - 9}" font-size="${fm}" fill="${noPer ? CORD.txt : CORD.mut}" font-weight="${noPer ? 700 : 400}" text-anchor="middle" ${FONTE}>${MESES[m]}</text>`;
+    hits += `<rect class="hit" x="${L + gw * m}" y="${Tp}" width="${gw}" height="${H - Tp - B}" fill="transparent" tabindex="0" ${dt(`${MESES_NOME[m]} de ${S.ano} · ${brl(tot[m])}`,
+      [...series].reverse().filter(se => se.v[m] > 0.004).map(se => [brl(se.v[m]), `${anCorte(se.n, 34)} (${pct(se.v[m] / tot[m])})`, se.c]))}/>`;
+  }
+  return `<svg class="grafico" viewBox="0 0 ${W} ${H}" role="img" aria-label="Composição mês a mês"><rect width="${W}" height="${H}" fill="#fff"/>${s}${hits}</svg>`;
+}
+
+/* ---------- tela ---------- */
+function renderAnalise() {
+  const A = S.an, P = periodoAn(), nivel = anNivel(), cor = corAn(), rec = A.tipo === 'RECEITA';
+  const todos = A.dados?.lancs || [], base = todos.filter(anNoEscopo);
+  let recPer = 0, recCmp = 0;                                   // receitas do período (para o % sobre receitas)
+  for (const l of todos) if (sinal(l) > 0 && anSitOk(l)) {
+    const d = l.data_lancamento;
+    if (d >= P.ini && d <= P.fim) recPer += Number(l.valor);
+    if (d >= P.cini && d <= P.cfim) recCmp += Number(l.valor);
+  }
+  const T = anAgregar(base, () => 'tot', P)[0] || { cur: Array(12).fill(0), prev: Array(12).fill(0), tot: 0, cmp: 0, n: 0 };
+  const itens = anOrdenar(anAgregar(base, anChave(nivel), P).map(o => anNomear(nivel, o)).filter(anComValor), nivel);
+  const meses = [...Array(P.len).keys()].map(i => P.a + i);
+  const nMeses = meses.filter(m => T.cur[m] > 0.004).length || 1;
+  const drill = nivel === 1 ? 'g' : nivel === 2 ? 'c' : '';
+  const nomeNivel = nivel === 1 ? 'grupo' : nivel === 2 ? 'categoria' : 'descrição';
+  const g = M.grupo[A.grupo];
+
+  // ---------- indicadores ----------
+  const delta = (a, b, bomSobe, pp = false) => {
+    if (!Number.isFinite(a) || !Number.isFinite(b) || (!pp && !b)) return `<div class="d">sem comparação</div>`;
+    const v = pp ? (a - b) * 100 : (a - b) / Math.abs(b) * 100;
+    if (Math.abs(v) < 0.05) return `<div class="d">= estável vs ${esc(P.cRot)}</div>`;
+    const sobe = v > 0, bom = sobe === bomSobe;
+    return `<div class="d ${bom ? 'bom' : 'ruim'}"><b>${sobe ? '▲' : '▼'} ${Math.abs(v).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}${pp ? ' p.p.' : '%'}</b> vs ${esc(P.cRot)} <span class="sr">${bom ? '(melhora)' : '(piora)'}</span></div>`;
+  };
+  const spark = (arr, c) => {
+    const W = 120, H = 34, ult = Math.max(...arr.map((v, i) => v ? i : -1));
+    if (ult < 0) return '';
+    const vs = arr.slice(0, ult + 1), lo = 0, hi = Math.max(...vs, 1);
+    const x = i => 2 + (W - 6) * i / 11, y = v => 3 + (H - 6) * (hi - v) / (hi - lo);
+    const pts = vs.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${x(0)},${y(0)} ${pts} ${x(ult)},${y(0)}" fill="${c}" opacity=".12" stroke="none"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(ult)}" cy="${y(vs[ult])}" r="3.5" fill="${c}" stroke="#fff" stroke-width="1.5"/></svg>`;
+  };
+  const maior = [...itens].sort((a, b) => b.tot - a.tot)[0];
+  const pRec = recPer ? T.tot / recPer : NaN, pRecA = recCmp ? T.cmp / recCmp : NaN;
+  const kpis = `<div class="kpis kpis-d an-kpis">
+    <div class="kp hero"><div class="l">Total de ${anPalavra()}</div><div class="v">${brl(T.tot)}</div>${delta(T.tot, T.cmp, rec)}${spark(T.cur, '#f8a66d')}</div>
+    <div class="kp ${rec ? 'rec' : 'desp'}"><div class="l">Período de comparação</div><div class="v">${brl(T.cmp)}</div><div class="d">${esc(P.cRot)} · diferença <b class="${Math.abs(T.tot - T.cmp) < 0.005 ? '' : (rec ? T.tot < T.cmp : T.tot > T.cmp) ? 'neg' : 'pos'}">${T.tot - T.cmp > 0 ? '+' : ''}${brl(T.tot - T.cmp)}</b></div></div>
+    <div class="kp"><div class="l">Média mensal</div><div class="v">${brl(T.tot / nMeses)}</div><div class="d">${nMeses} ${nMeses === 1 ? 'mês' : 'meses'} com movimento</div></div>
+    <div class="kp"><div class="l">${rec ? 'Participação nas receitas' : '% sobre as receitas'}</div><div class="v">${Number.isFinite(pRec) ? pct(pRec) : '–'}</div>${delta(pRec, pRecA, rec, true)}
+      <div class="barra-m"><i style="width:${Number.isFinite(pRec) ? Math.max(0, Math.min(100, pRec * 100)) : 0}%"></i></div></div>
+    <div class="kp caixa an-maior"><div class="l">Maior ${nomeNivel}</div><div class="v" title="${esc(maior?.n ?? '')}">${maior ? esc(maior.n) : '–'}</div><div class="d">${maior ? `<b>${brl(maior.tot)}</b> · ${T.tot ? pct(maior.tot / T.tot) : '–'} do total` : 'sem movimento'}</div></div>
+  </div>`;
+
+  // ---------- leitura rápida ----------
+  const vars = itens.map(o => ({ ...o, d: o.tot - o.cmp })).filter(o => Math.abs(o.d) > 0.5);
+  const piora = vars.filter(o => rec ? o.d < 0 : o.d > 0).sort((a, b) => Math.abs(b.d) - Math.abs(a.d))[0];
+  const melhora = vars.filter(o => rec ? o.d > 0 : o.d < 0).sort((a, b) => Math.abs(b.d) - Math.abs(a.d))[0];
+  const varT = T.cmp ? (T.tot - T.cmp) / T.cmp : NaN;
+  const leitura = T.tot || T.cmp ? `<div class="an-leitura"><b>Leitura rápida.</b>
+    ${P.len === 12 ? `Em ${S.ano}` : P.len === 1 ? `Em ${MESES_NOME[P.a].toLowerCase()} de ${S.ano}` : `No ${esc(P.rot.toLowerCase())} de ${S.ano}`}, ${nivel === 1 ? `as ${anPalavra()} somaram` : nivel === 2 ? `o grupo <b>${esc(anNomeEscopo())}</b> somou` : `a categoria <b>${esc(anNomeEscopo())}</b> somou`} <b>${brl(T.tot)}</b>${Number.isFinite(varT) ? `, ${varT > 0 ? 'alta' : 'queda'} de <b class="${(rec ? varT < 0 : varT > 0) ? 'neg' : 'pos'}">${pct(Math.abs(varT))}</b> sobre ${esc(P.cRot)}` : ''}.
+    ${maior && itens.length > 1 ? ` ${nivel === 3 ? 'A maior descrição' : nivel === 2 ? 'A maior categoria' : 'O maior grupo'} é <b>${esc(maior.n)}</b> (${T.tot ? pct(maior.tot / T.tot) : '–'} do total).` : ''}
+    ${piora ? ` Maior ${rec ? 'queda' : 'aumento'}: <b>${esc(piora.n)}</b> (<span class="neg">${piora.d > 0 ? '+' : ''}${brl(piora.d)}</span>).` : ''}
+    ${melhora ? ` Maior ${rec ? 'alta' : 'redução'}: <b>${esc(melhora.n)}</b> (<span class="pos">${melhora.d > 0 ? '+' : ''}${brl(melhora.d)}</span>).` : ''}</div>` : '';
+
+  // ---------- gráficos ----------
+  const rk = anTop(itens, 10);
+  const g1 = anRanking(rk, T.tot, drill, cor);
+  const t1 = `<table class="zebra"><thead><tr><th>${nomeNivel[0].toUpperCase() + nomeNivel.slice(1)}</th><th>Valor</th><th>%</th></tr></thead><tbody>${rk.map(i => `<tr><td>${esc(i.n)}</td><td class="r">${num2(i.v)}</td><td class="r">${T.tot ? pct(i.v / T.tot) : '–'}</td></tr>`).join('')}</tbody></table>`;
+  const g2 = anEvolucao(T, P, cor);
+  const t2 = `<table class="zebra"><thead><tr><th>Mês</th><th>${S.ano}</th><th>${S.ano - 1}</th><th>Variação</th></tr></thead><tbody>${MESES_NOME.map((n, m) => {
+    const c = T.cur[m], p = T.prev[m], d = c - p;
+    return `<tr><td>${n}</td><td class="r">${num2(c)}</td><td class="r">${num2(p)}</td><td class="r ${Math.abs(d) < 0.005 ? '' : (rec ? d < 0 : d > 0) ? 'neg' : 'pos'}">${p > 0.004 ? (d > 0 ? '+' : '') + pct(d / p) : '–'}</td></tr>`;
+  }).join('')}</tbody></table>`;
+  const lstVar = [...vars].sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 8);
+  const g3 = anVariacoes(lstVar, P, rec, drill);
+  const t3 = `<table class="zebra"><thead><tr><th>${nomeNivel[0].toUpperCase() + nomeNivel.slice(1)}</th><th>${esc(P.rot)}</th><th>${esc(P.cRot)}</th><th>Diferença</th><th>Var. %</th></tr></thead><tbody>${lstVar.map(i => `<tr><td>${esc(i.n)}</td><td class="r">${num2(i.tot)}</td><td class="r">${num2(i.cmp)}</td><td class="r ${(rec ? i.d < 0 : i.d > 0) ? 'neg' : 'pos'}">${i.d > 0 ? '+' : ''}${num2(i.d)}</td><td class="r">${i.cmp > 0.004 ? pct(i.d / i.cmp) : 'novo'}</td></tr>`).join('')}</tbody></table>`;
+  const top5 = [...itens].filter(i => i.tot > 0.004).sort((a, b) => b.tot - a.tot).slice(0, 5);
+  const series = top5.map((i, j) => ({ n: i.n, v: i.cur, c: AN_PAL[j] }));
+  const outros = MESES.map((_, m) => Math.max(0, r2(T.cur[m] - top5.reduce((a, i) => a + i.cur[m], 0))));
+  if (outros.some(v => v > 0.5)) series.push({ n: 'Outros', v: outros, c: AN_OUTROS });
+  const g4 = anComposicao(series, P);
+  const t4 = `<table class="zebra"><thead><tr><th>Mês</th>${series.map(s => `<th title="${esc(s.n)}">${esc(anCorte(s.n, 22))}</th>`).join('')}<th>Total</th></tr></thead><tbody>${MESES_NOME.map((n, m) => `<tr><td>${n}</td>${series.map(s => `<td class="r">${num2(s.v[m])}</td>`).join('')}<td class="r"><b>${num2(T.cur[m])}</b></td></tr>`).join('')}</tbody></table>`;
+  const legVar = `<div class="leg"><span><i style="background:${AN_PIORA}"></i>${rec ? 'Queda (piora)' : 'Aumento (piora)'}</span><span><i style="background:${AN_MELHORA}"></i>${rec ? 'Alta (melhora)' : 'Redução (melhora)'}</span></div>`;
+  const legComp = `<div class="leg an-leg">${series.map(s => `<span title="${esc(s.n)}"><i style="background:${s.c}"></i>${esc(anCorte(s.n, 36))}</span>`).join('')}</div>`;
+  const titNivel = nivel === 1 ? `${anPalavra()[0].toUpperCase() + anPalavra().slice(1)} por grupo` : nivel === 2 ? 'Categorias do grupo' : 'Principais descrições da categoria';
+
+  // ---------- tabela detalhada ----------
+  const fmtV = v => Math.abs(v) < 0.005 ? '<span class="z">–</span>' : num2(v);
+  const heat = (v, max) => A.calor && v > 0.004 && max > 0 ? ` style="background:rgba(${rec ? '42,120,214' : '235,104,52'},${(0.05 + 0.3 * v / max).toFixed(3)})"` : '';
+  const linha = (o, cls, rot, at, labAt = '', pai = 0) => {
+    const max = Math.max(...meses.map(m => o.cur[m]));
+    const ck = (m, v) => Math.abs(v) > 0.004 ? ` clk" data-act="anCel" ${at} data-m="${m}" title="Ver os lançamentos` : '';
+    const d = o.tot - o.cmp, pi = rec ? d < 0 : d > 0, vc = Math.abs(d) < 0.005 ? '' : pi ? 'neg' : 'pos';
+    const vp = o.cmp > 0.004 ? d / o.cmp : null;
+    return `<tr class="${cls}"><td class="l" ${labAt}>${rot}</td>`
+      + (A.meses ? meses.map(m => `<td class="${ck(m, o.cur[m])}"${heat(o.cur[m], max)}>${fmtV(o.cur[m])}</td>`).join('') : '')
+      + `<td class="tot${ck('tot', o.tot)}">${fmtV(o.tot)}</td>`
+      + `<td class="mut"${pai ? ` title="${pct(o.tot / pai)} do grupo"` : ''}>${T.tot ? pct(o.tot / T.tot) : '–'}</td>`
+      + `<td class="mut">${recPer ? pct(o.tot / recPer) : '–'}</td>`
+      + `<td class="${ck('cmp', o.cmp)}">${fmtV(o.cmp)}</td>`
+      + `<td class="${vc}">${Math.abs(d) < 0.005 ? '<span class="z">–</span>' : (d > 0 ? '+' : '−') + num2(Math.abs(d))}</td>`
+      + `<td class="${vc}">${vp == null ? (o.tot > 0.004 ? 'novo' : '<span class="z">–</span>') : Math.abs(vp) < 0.0005 ? '0,0%' : (vp > 0 ? '+' : '−') + pct(Math.abs(vp))}</td>`
+      + `<td>${fmtV(o.tot / nMeses)}</td></tr>`;
+  };
+  const filhos = (lista, chave, n) => anOrdenar(anAgregar(lista, chave, P).map(o => anNomear(n, o)).filter(anComValor), n);
+  let body = '';
+  for (const o of itens) {
+    if (nivel === 1) {
+      const ab = A.abertos.has('g' + o.k);
+      body += linha(o, 'g', `<span class="caret ${ab ? 'on' : ''}">▸</span><i class="gdot" style="background:${esc(o.cor)}"></i>${esc(o.n)}<button class="an-ir" data-act="anIr" data-g="${o.k}" title="Analisar só este grupo">analisar ›</button>`,
+        `data-t="g" data-id="${o.k}"`, `data-act="anAbrir" data-k="g${o.k}" title="Ver as categorias"`);
+      if (ab) body += filhos(base.filter(l => (grupoDoPlano(l.plano_conta_id)?.id ?? 0) === o.k), l => l.plano_conta_id, 2)
+        .map(c => linha(c, 'sub', `${esc(c.n)}<button class="an-ir" data-act="anIr" data-c="${c.k}" title="Analisar só esta categoria">analisar ›</button>`, `data-t="c" data-id="${c.k}"`, '', o.tot)).join('');
+    } else if (nivel === 2) {
+      const ab = A.abertos.has('c' + o.k);
+      body += linha(o, 'g', `<span class="caret ${ab ? 'on' : ''}">▸</span>${esc(o.n)}<button class="an-ir" data-act="anIr" data-c="${o.k}" title="Analisar só esta categoria">analisar ›</button>`,
+        `data-t="c" data-id="${o.k}"`, `data-act="anAbrir" data-k="c${o.k}" title="Ver as descrições"`);
+      if (ab) body += filhos(base.filter(l => l.plano_conta_id === o.k), anChaveItem, 3)
+        .map(c => linha(c, 'sub', esc(c.n), `data-t="ci" data-c="${o.k}" data-id="${esc(c.k)}" data-n="${esc(c.n)}"`, '', o.tot)).join('');
+    } else {
+      body += linha(o, 'it', esc(o.n), `data-t="i" data-id="${esc(o.k)}" data-n="${esc(o.n)}"`);
+    }
+  }
+  const nCols = 1 + (A.meses ? meses.length : 0) + 7;
+  if (!itens.length) body = `<tr><td colspan="${nCols}" class="vazio">Nenhum lançamento de ${anPalavra(false)} ${A.sit === 'pagos' ? 'pago ' : ''}em ${esc(P.pRot)} nem em ${esc(P.cRot)}.</td></tr>`;
+  else body += linha(T, 's', `Total · ${esc(anNomeEscopo())}`, `data-t="all" data-id=""`);
+  const head = `<tr><th style="text-align:left">${nivel === 1 ? 'Grupo / categoria' : nivel === 2 ? 'Categoria / descrição' : 'Descrição'}</th>`
+    + (A.meses ? meses.map(m => `<th>${MESES[m]}</th>`).join('') : '')
+    + `<th>TOTAL</th><th title="Participação no total analisado">% DO TOTAL</th><th title="Sobre as receitas do mesmo período">% RECEITA</th>`
+    + `<th>COMPARAÇÃO<small>${esc(P.cRot)}</small></th><th>VAR. R$</th><th>VAR. %</th><th>MÉDIA/MÊS</th></tr>`;
+
+  // ---------- seletores ----------
+  const gruposTipo = gruposOrdenados().filter(x => x.tipo === A.tipo);
+  const contasSel = S.plano_contas.filter(p => grupoDoPlano(p.id)?.tipo === A.tipo && (!A.grupo || p.grupo_id === A.grupo));
+  const optContas = A.grupo
+    ? contasSel.map(p => `<option value="${p.id}" ${p.id === A.conta ? 'selected' : ''}>${esc(p.codigo + ' ' + p.nome)}</option>`).join('')
+    : gruposTipo.map(gg => { const ps = contasSel.filter(p => p.grupo_id === gg.id); return ps.length ? `<optgroup label="${esc(gg.nome)}">${ps.map(p => `<option value="${p.id}" ${p.id === A.conta ? 'selected' : ''}>${esc(p.codigo + ' ' + p.nome)}</option>`).join('')}</optgroup>` : ''; }).join('');
+  const trilha = `<div class="an-trilha">
+      <button class="${nivel === 1 ? 'on' : ''}" data-act="anVoltar" data-n="0">Todos os grupos de ${anPalavra(false)}</button>
+      ${A.grupo ? `<span class="sep">›</span><button class="${nivel === 2 ? 'on' : ''}" data-act="anVoltar" data-n="1"><i style="background:${esc(corGrupo(g))}"></i>${esc(g?.nome ?? '')}</button>` : ''}
+      ${A.conta ? `<span class="sep">›</span><button class="on">${esc(planoLabel(A.conta))}</button>` : ''}
+    </div>`;
+
+  $('main').innerHTML = `
+    ${bannerEmpresa(S.empresaVis, 'ANÁLISE')}
+    <h2 class="tit">Análise por Grupo e Categoria</h2>
+    <p class="sub">${esc(P.pRot)} comparado com ${esc(P.cRot)}. Clique em um grupo ou categoria (nos gráficos ou no botão <b>analisar ›</b>) para detalhar, ou em um valor da tabela para ver os lançamentos.</p>
+    <div class="barra">${abasEmpresa(S.empresaVis, 'empresaVis', true, 'ANÁLISE')}</div>
+    <div class="barra">${barraAno()}
+      <select class="dper" data-chg="anPer" title="Período analisado">${PERIODOS.map(([k, r], i) => `${i === 7 ? '<optgroup label="Mês">' : ''}<option value="${k}" ${k === P.k ? 'selected' : ''}>${r}</option>`).join('')}</optgroup></select>
+      <div class="seg" title="Comparar com"><button class="${A.cmp === 'aa' ? 'on' : ''}" data-act="anCmp" data-v="aa">vs mesmo período de ${S.ano - 1}</button><button class="${A.cmp === 'ant' ? 'on' : ''}" data-act="anCmp" data-v="ant">vs período anterior</button></div>
+      <div class="filtros">
+        <div class="seg an-tipo"><button class="${rec ? '' : 'on'} d" data-act="anTipo" data-v="DESPESA">Despesas</button><button class="${rec ? 'on' : ''} r" data-act="anTipo" data-v="RECEITA">Receitas</button></div>
+        <div class="seg seg-sm" title="Quais lançamentos entram"><button class="${A.sit === 'pagos' ? '' : 'on'}" data-act="anSit" data-v="todos">Todos</button><button class="${A.sit === 'pagos' ? 'on' : ''}" data-act="anSit" data-v="pagos">Só pagos / recebidos</button></div>
+        ${botoesPDF()}
+      </div>
+    </div>
+    <div class="an-nav" style="--ac:${cor}">
+      ${trilha}
+      <div class="an-sel">
+        <label>Grupo<select data-chg="anGrupo"><option value="">Todos os grupos</option>${gruposTipo.map(x => `<option value="${x.id}" ${x.id === A.grupo ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></label>
+        <label>Categoria<select data-chg="anConta"><option value="">Todas as categorias</option>${optContas}</select></label>
+      </div>
+    </div>
+    ${kpis}
+    ${leitura}
+    <div class="dgrid">
+      ${cartaoAn('an1', titNivel, `${esc(P.pRot)} · total ${brl(T.tot)}${drill ? ' · clique para detalhar' : ''}`, g1, t1, 6)}
+      ${cartaoAn('an3', 'Maiores variações', `${esc(P.pRot)} vs ${esc(P.cRot)} · o que mais ${rec ? 'subiu e caiu' : 'aumentou e diminuiu'}`, g3, t3, 6, legVar)}
+      ${cartaoAn('an2', 'Evolução mês a mês', `${esc(anNomeEscopo())} · ${S.ano} x ${S.ano - 1} · meses fora do período aparecem esmaecidos`, g2, t2, 12, `<div class="leg"><span><i style="background:${AN_ANT}"></i>${S.ano - 1}</span><span><i style="background:${cor}"></i>${S.ano}</span></div>`)}
+      ${itens.length > 1 ? cartaoAn('an4', `Composição mês a mês`, `${S.ano} · as 5 maiores ${nivel === 1 ? 'grupos' : nivel === 2 ? 'categorias' : 'descrições'} do período e o restante`, g4, t4, 12, legComp) : ''}
+    </div>
+    <div class="an-tab-h">
+      <div><b>Detalhamento</b> <span class="mut">· ${itens.length} ${nivel === 1 ? (itens.length === 1 ? 'grupo' : 'grupos') : nivel === 2 ? (itens.length === 1 ? 'categoria' : 'categorias') : (itens.length === 1 ? 'descrição' : 'descrições')}</span></div>
+      <div class="filtros">
+        ${nivel < 3 ? `<button class="mini" data-act="anTodos">${A.abertos.size ? 'Recolher tudo' : (nivel === 1 ? 'Expandir categorias' : 'Expandir descrições')}</button>` : ''}
+        <div class="seg seg-sm" title="Ordem das linhas"><button class="${A.ord === 'cod' ? '' : 'on'}" data-act="anOrd" data-v="valor">Maior valor</button><button class="${A.ord === 'cod' ? 'on' : ''}" data-act="anOrd" data-v="cod">${nivel === 3 ? 'Nome' : 'Código'}</button></div>
+        <label class="chk"><input type="checkbox" data-chg="anMeses" ${A.meses ? 'checked' : ''}> Mostrar meses</label>
+        <label class="chk"><input type="checkbox" data-chg="anCalor" ${A.calor ? 'checked' : ''} ${A.meses ? '' : 'disabled'}> Mapa de calor</label>
+      </div>
+    </div>
+    <div class="tabwrap congela"><table class="dre an"><thead>${head}</thead><tbody>${body}</tbody></table></div>
+    <p class="dica">Valores pela data do lançamento${A.sit === 'pagos' ? ', só o que já foi pago/recebido' : ', incluindo os em aberto'}. <b>% receita</b> = valor ÷ receitas da empresa no mesmo período. No mapa de calor, quanto mais forte a cor, maior o mês dentro da linha.</p>`;
+}
+
 /* ======================= FLUXO DE CAIXA ACUMULADO ======================= */
 // Visão anual mês a mês: saldo inicial, entradas e saídas por grupo, resultado e saldo acumulado.
 // Caixa inicial = saldo, na data, dos bancos ligados à empresa (Consolidado = todos os bancos).
@@ -4274,21 +4710,19 @@ async function viewFluxoAcum() {
 }
 
 function graficoSaldo(fim, ultimo) {
-  // uma série só (saldo acumulado), um eixo; dica com os valores ao passar o mouse
+  // uma série só (saldo acumulado), um eixo; valor completo em cada ponto e dica ao passar o mouse
   const meses = [...Array(ultimo + 1).keys()];
   if (!meses.length) return '';
-  const W = 1000, H = 230, L = 78, R = 16, T = 16, B = 30;
-  const vals = meses.map(m => fim[m]);
-  let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
-  if (hi === lo) hi = lo + 1;
-  const passo = (() => { const bruto = (hi - lo) / 4, p10 = 10 ** Math.floor(Math.log10(bruto)); return [1, 2, 2.5, 5, 10].map(k => k * p10).find(k => k >= bruto); })();
-  lo = Math.floor(lo / passo) * passo; hi = Math.ceil(hi / passo) * passo;
+  const vals = meses.map(m => fim[m]), sc = escala(Math.min(0, ...vals), Math.max(0, ...vals));
+  const W = 1000, R = 16, B = 30, fs = 11, L = margemEixo(sc, 78), slot = (W - L - R) / 12;
+  const emPe = rotEmPe(vals, slot, fs), T = 10 + espRot(vals, emPe, fs), H = 214 + T;
+  const lo = sc.lo, hi = sc.hi;
   const x = m => L + (W - L - R) * (m + 0.5) / 12, y = v => T + (H - T - B) * (hi - v) / (hi - lo);
-  const curto = v => { const a = Math.abs(v); return (v < 0 ? '-' : '') + (a >= 1e6 ? (a / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mi' : a >= 1e3 ? Math.round(a / 1e3) + ' mil' : Math.round(a)); };
   let grade = '';
-  for (let v = lo; v <= hi + passo / 2; v += passo) grade += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="${Math.abs(v) < 1e-6 ? 'zero' : 'gl'}"/><text x="${L - 8}" y="${y(v) + 4}" class="ax" text-anchor="end">${curto(v)}</text>`;
+  for (let v = lo; v <= hi + sc.passo / 2; v += sc.passo) grade += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="${Math.abs(v) < 1e-6 ? 'zero' : 'gl'}"/><text x="${L - 8}" y="${y(v) + 4}" class="ax" text-anchor="end">${numEixo(v)}</text>`;
   const pts = meses.map(m => `${x(m)},${y(fim[m])}`).join(' ');
   const area = `${x(0)},${y(Math.max(lo, 0))} ${pts} ${x(ultimo)},${y(Math.max(lo, 0))}`;
+  const rotulos = meses.map(m => rotuloCol(x(m), y(fim[m]) - 5, y(fim[m]), fim[m], emPe, { fs, peso: 700, cor: fim[m] < 0 ? '#c62828' : '#2a2b2f' })).join('');
   return `<div class="graf" id="grafSaldo">
     <div class="graf-t">Saldo acumulado mês a mês <span class="mut">· passe o mouse sobre os meses</span></div>
     <svg class="grafico" viewBox="0 0 ${W} ${H}" role="img" aria-label="Saldo acumulado mês a mês em ${S.ano}">
@@ -4298,6 +4732,7 @@ function graficoSaldo(fim, ultimo) {
       <polygon points="${area}" class="area"/>
       <polyline points="${pts}" class="linha"/>
       ${meses.map(m => `<circle cx="${x(m)}" cy="${y(fim[m])}" r="4.5" class="pt ${fim[m] < 0 ? 'negp' : ''}"/>`).join('')}
+      ${rotulos}
       ${meses.map(m => `<rect x="${x(m) - (W - L - R) / 24}" y="${T}" width="${(W - L - R) / 12}" height="${H - T - B}" class="hit" data-fa-m="${m}" tabindex="0"/>`).join('')}
     </svg>
     <div class="tip" id="faTip" hidden></div>
@@ -5138,6 +5573,7 @@ function infoRelatorio() {
   if (v === 'lancamentos') return { t: 'Lançamentos', emp: nomeEmpresa(S.planilhaId), per, cor: corEmpresa(S.planilhaId) };
   if (v === 'markup') return { t: 'Markup de Venda', emp: nomeEmpresa(S.empresaVis), per: String(S.ano), cor: corEmpresa(S.empresaVis) };
   if (v === 'dash') { const P = periodoDash(); return { t: 'Dashboard', emp: nomeNaTela(S.empresaVis, 'DASHBOARD'), per: `${P.rot} de ${S.ano}`, cor: corEmpresa(S.empresaVis) }; }
+  if (v === 'analise') { const P = periodoAn(); return { t: 'Análise por Grupo e Categoria', emp: `${nomeNaTela(S.empresaVis, 'ANÁLISE')} · ${anNomeEscopo()}`, per: `${P.pRot} vs ${P.cRot}`, cor: corEmpresa(S.empresaVis) }; }
   if (v === 'fluxoAcum') return { t: 'Fluxo de Caixa Acumulado', emp: nomeNaTela(S.empresaVis, 'FLUXO ACUMULADO'), per: String(S.ano), cor: corEmpresa(S.empresaVis) };
   if (v === 'custos') return { t: 'Custos Fixos', emp: S.cf?.emp === 'all' ? 'Todas as empresas' : nomeEmpresa(S.cf?.emp), per: '' };
   if (v === 'fluxo') return { t: 'Fluxo de Caixa Diário', emp: nomeNaTela(S.empresaVis, 'FLUXO DE CAIXA', 'FLUXO DE CAIXA ACUMULADO'), per, cor: corEmpresa(S.empresaVis) };
@@ -5231,7 +5667,7 @@ function secoesPDF() {
   const out = [];
   if (v === 'bancos' && S.bk.sel !== 'all' && S.bk.fxDados?.V.banco === Number(S.bk.sel))
     out.push({ titulo: `Fluxo de caixa diário · ${S.bk.fxDados.V.rot} · ${fmtMes(S.bk.fx.mes)}`, nota: analiseBfx(), el: tabelaBfxPDF() });
-  const tit = { dre: 'Demonstrativo de Resultados', fluxoAcum: 'Fluxo de caixa mês a mês', fluxo: 'Movimento diário do caixa', bancos: 'Extrato', lancamentos: 'Lançamentos', transferencias: 'Transferências', markup: 'Formação do markup' }[v] || '';
+  const tit = { dre: 'Demonstrativo de Resultados', fluxoAcum: 'Fluxo de caixa mês a mês', fluxo: 'Movimento diário do caixa', bancos: 'Extrato', lancamentos: 'Lançamentos', transferencias: 'Transferências', markup: 'Formação do markup', analise: 'Detalhamento por grupo e categoria' }[v] || '';
   tabs.forEach((t, i) => out.push({ titulo: i === 0 ? tit : '', el: limparTabela(t) }));
   return out;
 }
@@ -6208,6 +6644,37 @@ const ACOES = {
     catch (e) { toast(e.message, true); }
     finally { setTimeout(() => document.querySelector('.atu-btn')?.classList.remove('girando'), 300); }
   },
+  anTipo: d => { if (S.an.tipo === d.v) return; S.an.tipo = d.v; S.an.grupo = null; S.an.conta = null; S.an.abertos.clear(); renderAnalise(); },
+  anCmp: d => { S.an.cmp = d.v; renderAnalise(); },
+  anSit: d => { S.an.sit = d.v; renderAnalise(); },
+  anOrd: d => { S.an.ord = d.v; renderAnalise(); },
+  anTab: d => { const t = S.an.tabelas; t.has(d.id) ? t.delete(d.id) : t.add(d.id); renderAnalise(); },
+  anAbrir: d => { const a = S.an.abertos; a.has(d.k) ? a.delete(d.k) : a.add(d.k); renderAnalise(); },
+  anTodos: () => {
+    const a = S.an.abertos;
+    if (a.size) a.clear();
+    else { const P = periodoAn(), n = anNivel(); anAgregar(S.an.dados.lancs.filter(anNoEscopo), anChave(n), P).filter(anComValor).forEach(o => a.add((n === 1 ? 'g' : 'c') + o.k)); }
+    renderAnalise();
+  },
+  anIr: d => {
+    if (d.c) { S.an.conta = Number(d.c); S.an.grupo = M.plano[S.an.conta]?.grupo_id ?? null; }
+    else if (d.g) { S.an.grupo = Number(d.g); S.an.conta = null; }
+    S.an.abertos.clear(); renderAnalise();
+    document.querySelector('.an-nav')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  },
+  anVoltar: d => { if (d.n === '0') S.an.grupo = null; S.an.conta = null; S.an.abertos.clear(); renderAnalise(); },
+  anMes: d => { S.an.per = 'm' + d.m; renderAnalise(); },
+  anCel: d => {           // análise: clique nos números da tabela
+    const P = periodoAn(), pid = S.empresaVis === 'all' ? null : S.empresaVis, m = d.m;
+    let ini = P.ini, fim = P.fim, rot = P.pRot;
+    if (m === 'cmp') { ini = P.cini; fim = P.cfim; rot = P.cRot; }
+    else if (m !== 'tot') { const mm = Number(m); ini = `${S.ano}-${pad(mm + 1)}-01`; fim = `${S.ano}-${pad(mm + 1)}-${pad(ultimoDia(S.ano, mm))}`; rot = `${MESES_NOME[mm]}/${S.ano}`; }
+    const id = d.id, t = d.t;
+    const k = t === 'g' ? (l => String(grupoDoPlano(l.plano_conta_id)?.id ?? 0) === id) : t === 'c' ? (l => String(l.plano_conta_id) === id)
+      : t === 'ci' ? (l => String(l.plano_conta_id) === d.c && anChaveItem(l) === id) : t === 'i' ? (l => anChaveItem(l) === id) : (() => true);
+    const nome = t === 'g' ? (M.grupo[id]?.nome ?? 'Sem grupo') : t === 'c' ? planoLabel(Number(id)) : t === 'ci' || t === 'i' ? (d.n || id) : anNomeEscopo();
+    abrirLista({ titulo: nome, sub: `${nomeNaTela(S.empresaVis, 'ANÁLISE')} · ${rot}`, cor: corEmpresa(S.empresaVis), ini, fim, pid, pred: l => anNoEscopo(l) && k(l) });
+  },
   dreMes: d => { const s = mesesOcultosDRE(), m = Number(d.m); s.has(m) ? s.delete(m) : s.add(m); setMesesOcultosDRE(s); },
   dreMeses: d => {
     const com = S.dre.dados.comDados, todos = [...Array(12).keys()];
@@ -6251,6 +6718,11 @@ const MUDANCAS = {
   },
   mkIgnorar: el => { S.mk.prm.ignorarAtual = el.checked; salvarMarkup(el.checked ? 'Mês atual fora da média.' : 'Mês atual incluído na média.'); },
   mkBase: el => { S.mkBase = el.value; atualizarSimulador(); },
+  anPer: el => { S.an.per = el.value; renderAnalise(); },
+  anGrupo: el => { S.an.grupo = Number(el.value) || null; S.an.conta = null; S.an.abertos.clear(); renderAnalise(); },
+  anConta: el => { const c = Number(el.value) || null; S.an.conta = c; if (c) S.an.grupo = M.plano[c]?.grupo_id ?? S.an.grupo; S.an.abertos.clear(); renderAnalise(); },
+  anMeses: el => { S.an.meses = el.checked; renderAnalise(); },
+  anCalor: el => { S.an.calor = el.checked; renderAnalise(); },
   dashPer: el => { S.dash.per = el.value; if (/^m\d+$/.test(el.value)) S.mes = Number(el.value.slice(1)); viewDash(); },
   fAj: el => { S.filtro.aj = el.checked; renderLinhas(); },
   persCol: el => {
