@@ -1126,6 +1126,39 @@ table.an tr:hover .an-ir,.an-ir:focus{opacity:1}
 @media (hover:none){.an-ir{opacity:1}}
 @media (max-width:760px){.an-sel,.an-sel label{width:100%}.an-sel select{flex:1;max-width:none;min-width:0}}
 
+
+/* ---------- histórico de faturamento ---------- */
+.ft-in{width:100%;min-width:84px;border:1px solid #d5d6da;border-radius:4px;padding:5px 7px;text-align:right;background:#fffdf7;font-variant-numeric:tabular-nums;font-size:12px}
+.ft-in:focus{outline:2px solid var(--orange);outline-offset:-1px;background:#fff}
+.ft-in::placeholder{color:#c0c1c6}
+td.ft-e{padding:2px 4px}
+td.ft-e.impl .ft-in{color:var(--muted);font-style:italic}
+table.ft-pj th small,table.ft-h th small{display:block;font-weight:400;font-size:10px;opacity:.85;letter-spacing:0}
+table.dre.ft-pj td.l,table.dre.ft-h td.l{min-width:110px}
+table.ft-h td.auto{background:#eef5fd}
+table.ft-h th.auto{background:#2f6fb3}
+table.ft-h th.var{background:#707177;font-size:10.5px}
+table.ft-h td.var{font-size:11px}
+table.ft-pj td.auto{background:#eef5fd}
+.ft-sec{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:14px;box-shadow:0 2px 8px rgba(0,0,0,.04);scroll-margin-top:76px}
+.ft-sec-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.ft-sec-h .ano span{font-size:15px}
+.ft-ferr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+.ft-ferr .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+.ft-ferr .sp{flex:1}
+.ft-lb{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+.ft-lb .ft-in{text-transform:none}
+.ft-rat{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:12px}
+.ft-rat i{width:9px;height:9px;border-radius:50%;background:var(--ec)}
+.ft-rat .ft-in{width:64px;min-width:0}
+.ft-sync{font-size:12px;color:#2e7d32;font-weight:600;margin:0 0 8px;min-height:16px}
+.ft-vazio{background:#fff;border:1px dashed #cfd0d4;border-radius:14px;padding:40px 24px;text-align:center;max-width:780px;margin:20px auto}
+.ft-vz-ic{font-size:40px}
+.ft-vazio>b{font-size:18px;display:block;margin:6px 0}
+.ft-vazio p{color:var(--muted);line-height:1.6}
+.ft-vz-b{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+@media (max-width:760px){.ft-sec{padding:12px}.ft-sec-h{flex-direction:column}.ft-ferr .sp,.ft-ferr .sep{display:none}}
+
 /* =================== VERSÃO MOBILE =================== */
 .menu-btn{display:none;border:1px solid var(--line);background:#fff;border-radius:8px;width:40px;height:38px;font-size:20px;line-height:1;color:var(--teal-d)}
 @media (max-width:760px){
@@ -1712,7 +1745,7 @@ const gruposOrdenados = () => [...S.grupos].sort((a, b) => {
 
 /* ============================== LAYOUT ============================== */
 const VIEWS = [
-  ['dash', 'Dashboard'], ['lancamentos', 'Lançamentos'], ['custos', 'Custos Fixos'], ['fluxo', 'Fluxo de Caixa'], ['fluxoAcum', 'Fluxo Acumulado'], ['dre', 'DRE'], ['analise', 'Grupos e Categorias'], ['projecao', 'Projeção DRE'], ['markup', 'Markup'],
+  ['dash', 'Dashboard'], ['lancamentos', 'Lançamentos'], ['custos', 'Custos Fixos'], ['fluxo', 'Fluxo de Caixa'], ['fluxoAcum', 'Fluxo Acumulado'], ['dre', 'DRE'], ['analise', 'Grupos e Categorias'], ['projecao', 'Projeção DRE'], ['faturamento', 'Histórico Faturamento'], ['markup', 'Markup'],
   ['bancos', 'Bancos'], ['transferencias', 'Transferências'], ['cadastros', 'Cadastros'],
 ];
 const CAD_TABS = [['plano_contas', 'Plano de Contas'], ['grupos', 'Grupos (Classificação)'], ['grupos_dre', 'Grupos DRE'], ['bancos', 'Bancos'], ['planilhas', 'Empresas']];
@@ -1756,6 +1789,7 @@ async function rerender() {
   if (v === 'dre') return viewDRE();
   if (v === 'analise') return viewAnalise();
   if (v === 'projecao') return viewProjecao();
+  if (v === 'faturamento') return viewFaturamento();
   if (v === 'bancos') return viewBancos();
   if (v === 'transferencias') return viewTransferencias();
   if (v === 'cadastros') return renderCadastros();
@@ -1839,6 +1873,7 @@ function renderLocal() {
   else if (v === 'dre') renderDRE();
   else if (v === 'analise') renderAnalise();
   else if (v === 'projecao') renderProjecao();
+  else if (v === 'faturamento') renderFaturamento();
   else if (v === 'bancos') { if (S.bk.aba === 'fluxo') renderBancosShell(renderBkFluxo()); else renderBancos(); }
   else if (v === 'transferencias') renderTransferencias();
 }
@@ -3864,6 +3899,7 @@ window.addEventListener('resize', () => {
     if (S.view === 'dash' && S.dash.dados) renderDash();
     else if (S.view === 'markup' && S.mk) renderMarkup();
     else if (S.view === 'analise' && S.an.dados) renderAnalise();
+    else if (S.view === 'faturamento' && S.ft?.d) renderFaturamento();
   }, 250);
 });
 // dados da dica (lidos com textContent, nunca como HTML)
@@ -4710,6 +4746,422 @@ function renderAnalise() {
     <div class="tabwrap congela"><table class="dre an"><thead>${head}</thead><tbody>${body}</tbody></table></div>
     <p class="dica">Valores pela data do lançamento${A.sit === 'pagos' ? ', só o que já foi pago/recebido' : ', incluindo os em aberto'}. <b>% receita</b> = valor ÷ receitas da empresa no mesmo período. No mapa de calor, quanto mais forte a cor, maior o mês dentro da linha.</p>`;
 }
+
+/* ======================= HISTÓRICO DE FATURAMENTO ======================= */
+// Faturamento bruto CONSOLIDADO (todas as empresas), mês a mês, desde 2016, e as metas de cada ano.
+// • Até 2026 o realizado é digitado (ou importado da planilha).
+// • A partir de 2027 o realizado vem sozinho dos lançamentos: Receita Operacional Bruta da DRE, todas as empresas.
+// • A meta do ano (por % de aumento sobre o ano anterior ou em R$) é lançada na Projeção DRE, linha
+//   Receita Operacional Bruta, dividida entre as empresas (padrão: KF 50% e DK 50%).
+// Gravado em "parametros", chave fat_hist: { real: {ano: [12]}, meta: {ano: {m: [12], pct: [12]}}, rateio: {empresa: %}, sync: {ano: data} }
+const FT_CHAVE = 'fat_hist', FT_ANO_AUTO = 2027;
+const FT_ARQ_SEED = 'Histórico_faturamento_consolidado_metas2025.xlsx';
+const FT_SEED = /*FT_SEED>*/{"real":{"2016":[333334.38,721864.44,479103.15,577051.13,772994.87,717115.17,472742.9,693687.99,575157.37,509796.23,526421.29,1152748.25],"2017":[363468.17,629946.13,590424.16,563773.2,648893.95,626205.71,529710.51,692559.78,569290.55,518595.95,477711,1102382.59],"2018":[367509.05,704305.91,483569.75,512266.04,672714.09,715299.44,460256.74,745091.03,468679.2,513459.5,487729.46,1111469.24],"2019":[361848.17,633364.62,464477.95,530712.28,669240.37,572703.83,655866.18,677119.97,498709.53,514378.96,489684,1068068.81],"2020":[403459.76,533550.87,197038.99,225069.2,448030.49,404462.39,443995.33,494718.2,393814.89,483708.08,379975.81,934915.39],"2021":[319503.99,584840,276260.86,466471.93,746068.75,699732,561806,640259,510753,434829.68,518694,1288674],"2022":[376058.56,540395.69,468814.13,775924.21,864801,776614.6,489282.41,647039.28,515153.32,532576.02,540229.13,1226910.85],"2023":[364341.53,594942.81,410176.84,537381.89,744672.75,675275.79,527633.63,598168.42,486152.56,560000,570000,1300000],"2024":[373436.32,528427.45,379354.81,527990.66,692975.46,670404.53,654843.76,550451.94,398363.56,537411.05,486215.78,1284239.81],"2025":[380397.28,507201.9,363562.36,562492.31,655181.77,769646.52,589967.06,624284.28,499588.15,482428.71,481088.64,1199026.15],"2026":[258790,386071.73,326671.01,405091.73,679302.91,591718.12,463841.35,528643.47,379031.05,420065,421012.23,1260000]},"meta":{"2024":{"m":[386000,632000,434000,570000,790000,716000,560000,634000,516000,594000,604000,1378000],"pct":[null,null,null,null,null,null,null,null,null,null,null,null]},"2027":{"m":[null,null,null,null,null,null,null,null,null,null,null,null],"pct":[0.05,0.12,0.15,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.2]}}}/*<FT_SEED*/;
+const ft12 = () => Array(12).fill(null);
+const ftVazio = () => ({ real: {}, meta: {}, rateio: null, sync: {} });
+const ftCopia = o => JSON.parse(JSON.stringify(o));
+// Lê a planilha de histórico de faturamento (linhas = meses; colunas = anos).
+// • coluna com o ano no título = faturamento realizado daquele ano
+// • ano seguido de "Vendido" = a coluna do ano é a META e "Vendido" é o realizado
+// • "Aumento" = % de aumento de cada mês para o ano seguinte ao último realizado;
+//   a coluna logo depois dele é a meta desse ano (calculada sobre o realizado do ano anterior)
+// • colunas de "Variação" são ignoradas (o sistema calcula)
+function ftLerLinhas(linhas) {
+  const anoDe = v => { const n = Number(String(v ?? '').trim()); return Number.isInteger(n) && n >= 1990 && n <= 2100 ? n : null; };
+  const iCab = linhas.findIndex(r => (r || []).filter(v => anoDe(v) != null).length >= 2);
+  if (iCab < 0) throw new Error('Não encontrei a linha de títulos com os anos (2016, 2017…).');
+  const brutos = linhas[iCab], cab = brutos.map(v => normTxt(v));
+  const colReal = {}, colMeta = {}, colPct = {};
+  let ultimoReal = null;
+  for (let c = 1; c < cab.length; c++) {
+    const ano = anoDe(brutos[c]);
+    if (ano != null) {
+      if (cab[c - 1]?.startsWith('AUMENTO')) { colMeta[(ultimoReal ?? ano) + 1] = c; continue; }
+      if (cab[c + 1] === 'VENDIDO') { colMeta[ano] = c; colReal[ano] = c + 1; ultimoReal = ano; c++; continue; }
+      colReal[ano] = c; ultimoReal = ano; continue;
+    }
+    if (cab[c].startsWith('AUMENTO')) colPct[(ultimoReal ?? 0) + 1] = c;
+  }
+  const MES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+  const linhaMes = {};
+  for (let i = iCab + 1; i < linhas.length; i++) {
+    const m = MES.indexOf(normTxt(linhas[i]?.[0]).slice(0, 3));
+    if (m >= 0 && !(m in linhaMes)) linhaMes[m] = linhas[i];
+  }
+  if (Object.keys(linhaMes).length < 12) throw new Error('A planilha precisa ter as linhas Jan a Dez na primeira coluna.');
+  const bruto = v => { if (v == null || v === '') return null; const n = typeof v === 'number' ? v : pjNum(v); return Number.isFinite(n) ? n : null; };
+  const num = v => { const n = bruto(v); return n == null ? null : Math.round(n * 100) / 100; };
+  const real = {}, meta = {};
+  for (const [a, c] of Object.entries(colReal)) {
+    const arr = [...Array(12).keys()].map(m => num(linhaMes[m][c]));
+    if (arr.some(v => v != null)) real[a] = arr;
+  }
+  for (const a of new Set([...Object.keys(colMeta), ...Object.keys(colPct)])) {
+    const pct = [...Array(12).keys()].map(m => { const p = a in colPct ? bruto(linhaMes[m][colPct[a]]) : null; return p == null ? null : Math.abs(p) > 1.5 ? p / 100 : p; });
+    const val = [...Array(12).keys()].map((m, i) => pct[i] != null ? null : a in colMeta ? num(linhaMes[m][colMeta[a]]) : null);
+    if (pct.some(v => v != null) || val.some(v => v != null)) meta[a] = { m: val, pct };
+  }
+  return { real, meta };
+}
+
+
+async function ftCarregarAuto() {
+  const fimAno = hoje.getFullYear(), out = {};
+  if (fimAno < FT_ANO_AUTO) return out;
+  const fimMes = `${fimAno}-${pad(hoje.getMonth() + 1)}-${pad(ultimoDia(fimAno, hoje.getMonth()))}`;
+  const lancs = await store.lancs({ ini: `${FT_ANO_AUTO}-01-01`, fim: fimMes });
+  for (const l of lancs) {
+    if (M.gdre[M.plano[l.plano_conta_id]?.grupo_dre_id]?.posicao !== 'ROB') continue;
+    const a = Number(l.data_lancamento.slice(0, 4)), m = Number(l.data_lancamento.slice(5, 7)) - 1;
+    (out[a] ||= ft12())[m] = r2((out[a][m] || 0) + sinal(l) * Number(l.valor));
+  }
+  return out;
+}
+async function viewFaturamento() {
+  S.ft ||= { foco: hoje.getFullYear() + 1, var: true, editando: false, d: null, auto: {}, pend: false };
+  try {
+    if (!S.ft.pend) { const v = await store.getParam(FT_CHAVE); S.ft.d = v && typeof v === 'object' && v.real ? { ...ftVazio(), ...v } : null; }
+    S.ft.auto = await ftCarregarAuto();
+  } catch (e) { toast(e.message, true); }
+  renderFaturamento();
+}
+
+/* ---------- cálculos ---------- */
+const ftAuto = a => a >= FT_ANO_AUTO;
+const ftReal = (a, m) => ftAuto(a) ? (S.ft.auto[a]?.[m] ?? null) : (S.ft.d?.real[a]?.[m] ?? null);
+const ftParcial = (a, m) => a === hoje.getFullYear() && m === hoje.getMonth() && ftAuto(a);
+function ftMeta(a, m) {
+  const x = S.ft.d?.meta[a]; if (!x) return null;
+  if (x.m?.[m] != null) return x.m[m];
+  const p = x.pct?.[m]; if (p == null) return null;
+  const b = ftReal(a - 1, m);
+  return b == null ? null : r2(b * (1 + p));
+}
+const ftPctEf = (a, m) => { const x = S.ft.d?.meta[a]; if (x?.pct?.[m] != null) return x.pct[m]; const v = ftMeta(a, m), b = ftReal(a - 1, m); return v != null && b ? v / b - 1 : null; };
+const ftSoma = arr => arr.reduce((s, v) => s + (v || 0), 0);
+const ftTotReal = a => ftSoma(MESES.map((_, m) => ftReal(a, m)));
+const ftTotMeta = a => ftSoma(MESES.map((_, m) => ftMeta(a, m)));
+const ftTemReal = a => MESES.some((_, m) => ftReal(a, m) != null);
+const ftTemMeta = a => MESES.some((_, m) => ftMeta(a, m) != null);
+const ftMesesReal = a => MESES.map((_, m) => m).filter(m => ftReal(a, m) != null);
+function ftAnos() {
+  const d = S.ft.d, ks = [...Object.keys(d?.real || {}), ...Object.keys(S.ft.auto || {})].map(Number);
+  const ate = Math.max(hoje.getFullYear(), ...ks);
+  const de = ks.length ? Math.min(...ks) : hoje.getFullYear();
+  return [...Array(ate - de + 1).keys()].map(i => de + i);
+}
+function ftRateio() {
+  const r = S.ft.d?.rateio, ids = S.planilhas.map(p => p.id);
+  if (r && ids.every(id => id in r)) return r;
+  const kf = S.planilhas.find(p => siglaEmpresa(p.id) === 'KF'), dk = S.planilhas.find(p => siglaEmpresa(p.id) === 'DK');
+  if (kf && dk) return Object.fromEntries(ids.map(id => [id, id === kf.id || id === dk.id ? 50 : 0]));
+  return Object.fromEntries(ids.map(id => [id, r2(100 / (ids.length || 1))]));
+}
+const ftSomaRateio = r => r2(Object.values(r).reduce((s, v) => s + (Number(v) || 0), 0));
+const ftTxtRateio = () => { const r = ftRateio(); return S.planilhas.filter(p => r[p.id]).map(p => `${siglaEmpresa(p.id)} ${num2(r[p.id]).replace(',00', '')}%`).join(' · '); };
+
+/* ---------- gravação + lançamento na Projeção DRE ---------- */
+let _ftT = null; const _ftSync = new Set();
+function ftStatus(t, cls = '') { const el = $('ft_st'); if (el) { el.textContent = t; el.className = 'pj-st ' + cls; } }
+function ftAgendar(anosSync = []) {
+  anosSync.forEach(a => _ftSync.add(a));
+  S.ft.pend = true; ftStatus('Salvando…');
+  clearTimeout(_ftT); _ftT = setTimeout(ftGravar, 800);
+}
+async function ftGravar() {
+  clearTimeout(_ftT); _ftT = null;
+  if (!S.ft?.d) return true;
+  const anos = [..._ftSync]; _ftSync.clear();
+  let ok = true;
+  try { await store.setParam(FT_CHAVE, S.ft.d); S.ft.pend = false; }
+  catch (e) { ok = false; toast(e.message, true); }
+  const lancados = [];
+  for (const a of anos) if (ok && await ftLancarProjecao(a, true)) lancados.push(a);
+  if (lancados.length) try { await store.setParam(FT_CHAVE, S.ft.d); } catch (e) {}
+  ftStatus(ok ? `✓ Salvo${lancados.length ? ` · Projeção DRE ${lancados.join(', ')} atualizada (${ftTxtRateio()})` : ''}` : '⚠ Não foi possível salvar', ok ? 'ok' : 'erro');
+  if (lancados.includes(S.ft.foco)) { const s = $('ft_sync'); if (s) s.innerHTML = ftTxtSync(S.ft.foco); }
+  return ok;
+}
+// grava a meta do ano na linha Receita Operacional Bruta da projeção de cada empresa (meses sem meta ficam vazios)
+async function ftLancarProjecao(a, auto = false) {
+  const r = ftRateio();
+  if (Math.abs(ftSomaRateio(r) - 100) > 0.01) { toast('A divisão entre as empresas precisa somar 100%.', true); return false; }
+  const metas = MESES.map((_, m) => ftMeta(a, m));
+  if (!auto && !metas.some(v => v != null)) { toast(`Defina a meta de ${a} antes de lançar na Projeção DRE.`, true); return false; }
+  try {
+    await pjGravar();
+    for (const p of S.planilhas) {
+      const pct = Number(r[p.id]) || 0, ch = chavePj(p.id, a), P = await pjCarregar(p.id, a);
+      metas.forEach((v, m) => pjSetEnt(P, 'ROB', m, v == null ? 0 : r2(v * pct / 100)));
+      await store.setParam(ch, P); if (_pjPend[ch] === P) delete _pjPend[ch];
+    }
+  } catch (e) { toast(e.message, true); return false; }
+  S.ft.d.sync = { ...(S.ft.d.sync || {}), [a]: new Date().toISOString() };
+  return true;
+}
+const ftTxtSync = a => S.ft.d?.sync?.[a] ? `✓ Na Projeção DRE desde ${fmtDH(S.ft.d.sync[a])} · ${esc(ftTxtRateio())}` : (ftTemMeta(a) ? '⚠ Meta ainda não lançada na Projeção DRE' : '');
+// depois de mudar o realizado de um ano, a meta do ano seguinte (se for por %) também muda
+const ftSyncDoReal = a => S.ft.d?.meta[a + 1]?.pct?.some(p => p != null) ? [a + 1] : [];
+
+/* ---------- importação ---------- */
+function ftAplicarImport(imp, origem) {
+  const anosR = Object.keys(imp.real).filter(a => !ftAuto(Number(a))), anosM = Object.keys(imp.meta);
+  const ign = Object.keys(imp.real).filter(a => ftAuto(Number(a)));
+  const resumo = `${origem}\n\n• Realizado: ${anosR.length ? anosR[0] + ' a ' + anosR.at(-1) : 'nenhum ano'}${ign.length ? `\n• Ignorado: realizado de ${ign.join(', ')} (vem automático dos lançamentos)` : ''}\n• Metas: ${anosM.join(', ') || 'nenhuma'}\n\n${S.ft.d ? 'Os anos que estão na planilha substituem os valores atuais. ' : ''}As metas de ${anosM.filter(a => Number(a) >= hoje.getFullYear()).join(', ') || '—'} serão lançadas na Projeção DRE (${ftTxtRateio()}). Continuar?`;
+  if (!confirm(resumo)) return;
+  const d = S.ft.d ? ftCopia(S.ft.d) : ftVazio();
+  anosR.forEach(a => d.real[a] = imp.real[a]);
+  anosM.forEach(a => d.meta[a] = { m: imp.meta[a].m || ft12(), pct: imp.meta[a].pct || ft12() });
+  S.ft.d = d;
+  if (anosM.length) S.ft.foco = Math.max(...anosM.map(Number).filter(a => a >= hoje.getFullYear()), S.ft.foco);
+  ftAgendar(anosM.map(Number).filter(a => a >= hoje.getFullYear()));
+  renderFaturamento();
+  toast('Histórico importado.');
+}
+async function ftArquivo(arq) {
+  if (!arq) return;
+  let X; toast('Lendo a planilha…');
+  try { X = await libXLSX(); } catch (e) { return toast(e.message, true); }
+  try {
+    const wb = X.read(await arq.arrayBuffer(), { type: 'array' });
+    let erro = null;
+    for (const n of wb.SheetNames) {
+      try { return ftAplicarImport(ftLerLinhas(X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null, blankrows: false })), `Importar "${arq.name}" (aba ${n})?`); }
+      catch (e) { erro = e; }
+    }
+    toast(erro?.message || 'Planilha sem dados de faturamento.', true);
+  } catch (e) { toast('Não foi possível ler o arquivo. Use uma planilha Excel (.xlsx).', true); }
+}
+
+/* ---------- gráficos ---------- */
+const FT_COR = { real: CORD.rec, meta: '#f8a66d', base: '#cfd0d5' };
+// variação do ano sobre o ano anterior: realizado (ano em andamento = mesmos meses) ou, sem realizado, a meta
+function ftVarAno(a) {
+  if (ftTemReal(a)) {
+    if (!ftTemReal(a - 1)) return null;
+    const ms = ftMesesReal(a), b = ftSoma(ms.map(m => ftReal(a - 1, m)));
+    return b ? { v: ftTotReal(a) / b - 1, tipo: 'real', parcial: ms.length < 12 } : null;
+  }
+  if (ftTemMeta(a) && ftTemReal(a - 1)) { const b = ftTotReal(a - 1); return b ? { v: ftTotMeta(a) / b - 1, tipo: 'meta' } : null; }
+  return null;
+}
+const FT_SOBE = '#2e7d32', FT_DESCE = '#c62828', FT_META_L = '#e0620f';
+function ftGrafAnual(anos) {
+  const W = largGraf(12), Hp = 230, R = 12, B = 30, HB = 132;
+  const lst = [...anos]; if (ftTemMeta(S.ft.foco) && !lst.includes(S.ft.foco)) lst.push(S.ft.foco);
+  const real = lst.map(a => ftTemReal(a) ? ftTotReal(a) : 0), meta = lst.map(a => ftTemMeta(a) ? ftTotMeta(a) : 0);
+  if (!real.some(v => v) && !meta.some(v => v)) return semDados(W, Hp, 'Sem histórico');
+  const sc = escala(0, Math.max(...real, ...meta)), L = margemEixo(sc, 64), gw = (W - L - R) / lst.length;
+  const duas = meta.some(v => v), bw = Math.min(34, gw * (duas ? 0.34 : 0.6)), slot = duas ? gw / 2 : gw;
+  const fs = Math.max(7, Math.min(ROT_FS, slot - 2)), vals = [...real, ...meta], emPe = rotEmPe(vals, slot, fs), T = 8 + espRot(vals, emPe, fs);
+  const H0 = Hp + T, H = H0 + HB;                       // H0 = fim das colunas; abaixo, a faixa da variação %
+  const y = v => T + (H0 - T - B) * (sc.hi - v) / (sc.hi - sc.lo);
+  const cxDe = i => L + gw * (i + 0.5);
+  let s = gradeY(sc, y, L, R, W);
+  lst.forEach((a, i) => {
+    const cx = cxDe(i), xr = duas ? cx + 1 : cx - bw / 2, xm = cx - bw - 1, parcial = a === hoje.getFullYear() && ftMesesReal(a).length < 12;
+    if (duas && meta[i]) s += barV(xm, bw, y(0), y(meta[i]), FT_COR.meta) + rotuloCol(xm + bw / 2, y(meta[i]), y(0), meta[i], emPe, { fs, cor: '#b4530f' });
+    if (real[i]) s += barV(xr, bw, y(0), y(real[i]), FT_COR.real, parcial ? 'opacity="0.55"' : '') + rotuloCol(xr + bw / 2, y(real[i]), y(0), real[i], emPe, { fs, peso: 700 });
+    s += `<text x="${cx}" y="${H0 - 9}" font-size="${Math.min(12, gw / 2.6)}" fill="${a === S.ft.foco ? CORD.txt : CORD.mut}" font-weight="${a === S.ft.foco ? 700 : 400}" text-anchor="middle" ${FONTE}>${a}${parcial ? '*' : ''}</text>`;
+  });
+
+  // ---------- faixa: % de aumento ou redução sobre o ano anterior ----------
+  const vars = lst.map(ftVarAno), comV = vars.filter(Boolean);
+  const top = H0 + 34, bot = H - 14, yz = (top + bot) / 2, meia = (bot - top) / 2 - 12;
+  const maxA = Math.max(0.05, ...comV.map(x => Math.abs(x.v)));
+  const vy = v => yz - meia * v / maxA, fsv = Math.max(8, Math.min(11, gw / 5.2));
+  s += `<line x1="${L}" x2="${W - R}" y1="${H0 + 6}" y2="${H0 + 6}" stroke="${CORD.grade}"/>`
+    + `<text x="0" y="${H0 + 24}" font-size="11.5" font-weight="700" fill="${CORD.txt}" ${FONTE}>Variação sobre o ano anterior</text>`
+    + `<line x1="${L}" x2="${W - R}" y1="${yz}" y2="${yz}" stroke="${CORD.zero}" stroke-dasharray="3 3"/>`
+    + `<text x="${L - 8}" y="${yz + 4}" font-size="11" fill="${CORD.mut}" text-anchor="end" ${FONTE}>0%</text>`
+    + `<text x="${L - 8}" y="${top + 8}" font-size="10" fill="${FT_SOBE}" text-anchor="end" ${FONTE}>▲ aumento</text>`
+    + `<text x="${L - 8}" y="${bot - 2}" font-size="10" fill="${FT_DESCE}" text-anchor="end" ${FONTE}>▼ redução</text>`;
+  // linha ligando anos seguidos (até a meta: tracejada laranja)
+  for (let i = 1; i < lst.length; i++) {
+    const p = vars[i - 1], q = vars[i];
+    if (!p || !q || lst[i] !== lst[i - 1] + 1) continue;
+    const met = q.tipo === 'meta';
+    s += `<line x1="${cxDe(i - 1)}" y1="${vy(p.v)}" x2="${cxDe(i)}" y2="${vy(q.v)}" stroke="${met ? FT_META_L : '#8a8b90'}" stroke-width="2" ${met ? 'stroke-dasharray="5 4"' : ''} stroke-linecap="round"/>`;
+  }
+  vars.forEach((x, i) => {
+    if (!x) return;
+    const cx = cxDe(i), py = vy(x.v), sobe = x.v >= 0, met = x.tipo === 'meta', cor = met ? FT_META_L : sobe ? FT_SOBE : FT_DESCE;
+    const t = (x.v > 0 ? '+' : '') + pct(x.v) + (x.parcial ? '*' : '');
+    s += `<line x1="${cx}" x2="${cx}" y1="${yz}" y2="${py}" stroke="${cor}" stroke-opacity=".25" stroke-width="${Math.min(14, gw * 0.18)}"/>`
+      + `<circle cx="${cx}" cy="${py}" r="4.5" fill="${met ? '#fff' : cor}" stroke="${met ? cor : '#fff'}" stroke-width="2"/>`
+      + `<text x="${cx}" y="${sobe ? py - 9 : py + 17}" font-size="${fsv}" font-weight="700" fill="${cor}" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3" ${FONTE}>${met ? 'meta ' : ''}${t}</text>`;
+  });
+
+  // ---------- áreas de dica / clique (colunas + faixa) ----------
+  lst.forEach((a, i) => {
+    const parcial = a === hoje.getFullYear() && ftMesesReal(a).length < 12, x = vars[i];
+    s += `<rect class="hit drill" x="${L + gw * i}" y="${T}" width="${gw}" height="${H - T}" fill="transparent" tabindex="0" data-act="ftFocoAno" data-a="${a}" ${dt(String(a), [
+      ...(real[i] ? [[brl(real[i]), parcial ? `realizado até ${MESES_NOME[ftMesesReal(a).at(-1)]}` : 'realizado', FT_COR.real]] : []),
+      ...(meta[i] ? [[brl(meta[i]), 'meta', FT_COR.meta], ...(real[i] ? [[pct(real[i] / meta[i]), 'da meta atingido', '']] : [])] : []),
+      ...(x ? [[(x.v > 0 ? '+' : '') + pct(x.v), `${x.tipo === 'meta' ? 'meta' : x.v >= 0 ? 'aumento' : 'redução'} sobre ${a - 1}${x.parcial ? ' (mesmos meses)' : ''}`, x.tipo === 'meta' ? FT_META_L : x.v >= 0 ? FT_SOBE : FT_DESCE]] : []),
+      ['', 'clique para ver as metas deste ano', '']])}/>`;
+  });
+  return `<svg class="grafico" viewBox="0 0 ${W} ${H}" role="img" aria-label="Faturamento anual e variação sobre o ano anterior"><rect width="${W}" height="${H}" fill="#fff"/>${s}</svg>`;
+}
+function ftGrafMeses(a) {
+  const W = largGraf(12), Hp = 230, R = 12, B = 30;
+  const base = MESES.map((_, m) => ftReal(a - 1, m) || 0), meta = MESES.map((_, m) => ftMeta(a, m) || 0), real = MESES.map((_, m) => ftReal(a, m) || 0);
+  const vals = [...base, ...meta, ...real];
+  if (!vals.some(v => v)) return semDados(W, Hp, `Sem dados para ${a}`);
+  const sc = escala(0, Math.max(...vals)), L = margemEixo(sc, 64), gw = (W - L - R) / 12, bw = Math.min(24, gw * 0.24), slot = gw / 3;
+  const fs = Math.max(7, Math.min(ROT_FS, slot - 1.5)), emPe = rotEmPe(vals, slot, fs), T = 8 + espRot(vals, emPe, fs), H = Hp + T;
+  const y = v => T + (H - T - B) * (sc.hi - v) / (sc.hi - sc.lo);
+  let s = gradeY(sc, y, L, R, W);
+  for (let m = 0; m < 12; m++) {
+    const cx = L + gw * (m + 0.5), xs = [cx - 1.5 * bw - 2, cx - bw / 2, cx + bw / 2 + 2];
+    [[base[m], FT_COR.base, CORD.mut, 500], [meta[m], FT_COR.meta, '#b4530f', 600], [real[m], FT_COR.real, CORD.txt, 700]].forEach(([v, c, ct, pw], j) => {
+      if (!v) return;
+      s += barV(xs[j], bw, y(0), y(v), c, j === 2 && ftParcial(a, m) ? 'opacity="0.55"' : '') + rotuloCol(xs[j] + bw / 2, y(v), y(0), v, emPe, { fs, cor: ct, peso: pw });
+    });
+    s += `<text x="${cx}" y="${H - 9}" font-size="${Math.min(12, gw / 2.1)}" fill="${CORD.txt}" text-anchor="middle" ${FONTE}>${MESES[m]}</text>`
+      + `<rect class="hit" x="${L + gw * m}" y="${T}" width="${gw}" height="${H - T - B}" fill="transparent" tabindex="0" ${dt(`${MESES_NOME[m]}`, [[brl(base[m]), `realizado ${a - 1}`, FT_COR.base], [brl(meta[m]), `meta ${a}`, FT_COR.meta],
+        ...(real[m] ? [[brl(real[m]), `realizado ${a}${ftParcial(a, m) ? ' (mês em andamento)' : ''}`, FT_COR.real], ...(meta[m] ? [[pct(real[m] / meta[m]), 'da meta', '']] : [])] : [])])}/>`;
+  }
+  return `<svg class="grafico" viewBox="0 0 ${W} ${H}" role="img" aria-label="Metas e realizado mês a mês"><rect width="${W}" height="${H}" fill="#fff"/>${s}</svg>`;
+}
+
+/* ---------- tela ---------- */
+function renderFaturamento() {
+  const F = S.ft, d = F.d;
+  const cab = `${bannerEmpresa('all', 'HISTÓRICO DE FATURAMENTO', 'HISTÓRICO DE FATURAMENTO')}
+    <h2 class="tit">Histórico de Faturamento e Metas</h2>
+    <p class="sub">Faturamento bruto consolidado (${esc(S.planilhas.map(p => siglaEmpresa(p.id)).join(' + '))}). Até ${FT_ANO_AUTO - 1} os valores são digitados; a partir de ${FT_ANO_AUTO} o realizado vem automático dos lançamentos (Receita Operacional Bruta da DRE). A meta de cada ano é lançada na <a href="#" data-act="view" data-v="projecao">Projeção DRE</a>, dividida entre as empresas.</p>`;
+  if (!d) {
+    $('main').innerHTML = `${cab}
+      <section class="ft-vazio">
+        <div class="ft-vz-ic">📈</div>
+        <b>Nenhum histórico cadastrado ainda</b>
+        <p>Importe os dados da planilha <b>${esc(FT_ARQ_SEED)}</b>: faturamento de ${Object.keys(FT_SEED.real)[0]} a ${Object.keys(FT_SEED.real).at(-1)}, a meta de ${Object.keys(FT_SEED.meta).join(' e ')} e os percentuais de aumento. A meta de ${Object.keys(FT_SEED.meta).filter(a => Number(a) >= hoje.getFullYear()).join(', ')} já vai para a Projeção DRE (${esc(ftTxtRateio())}).</p>
+        <div class="ft-vz-b"><button class="btn" data-act="ftSeed">⬆ Importar histórico da planilha</button>
+          <button class="mini" data-act="ftImpArq">Escolher outro arquivo (.xlsx)</button>
+          <button class="mini" data-act="ftNovo">Começar em branco</button></div>
+        <input type="file" id="ft_arq" accept=".xlsx,.xls,.xlsm" data-chg="ftArquivo" hidden>
+      </section>`;
+    return;
+  }
+  const foco = F.foco, anos = ftAnos(), Y0 = hoje.getFullYear(), r = ftRateio(), empR = S.planilhas.filter(p => r[p.id] || S.planilhas.length <= 3);
+
+  // ---------- indicadores ----------
+  const mY0 = ftMesesReal(Y0), totY0 = ftTotReal(Y0), antY0 = ftSoma(mY0.map(m => ftReal(Y0 - 1, m))), vY0 = antY0 ? totY0 / antY0 - 1 : NaN;
+  const metaF = ftTotMeta(foco), baseF = ftTotReal(foco - 1), mF = ftMesesReal(foco), realF = ftTotReal(foco), metaFr = ftSoma(mF.map(m => ftMeta(foco, m)));
+  const completos = anos.filter(a => a < Y0 && ftMesesReal(a).length === 12);
+  const melhor = completos.length ? completos.reduce((x, a) => ftTotReal(a) > ftTotReal(x) ? a : x) : null;
+  const cagr = completos.length >= 2 ? (ftTotReal(completos.at(-1)) / ftTotReal(completos[0])) ** (1 / (completos.at(-1) - completos[0])) - 1 : NaN;
+  const sinalPct = v => `<b class="${v < 0 ? 'neg' : 'pos'}">${v > 0 ? '+' : ''}${pct(v)}</b>`;
+  const tiles = `<div class="tiles">
+    <div class="tile b"><div class="l">Faturamento ${Y0}</div><div class="v">${brl(totY0)}</div><div class="s">${mY0.length ? `${mY0.length < 12 ? 'até ' + MESES_NOME[mY0.at(-1)] + ' · ' : ''}${Number.isFinite(vY0) ? sinalPct(vY0) + ` sobre ${Y0 - 1}` : ''}` : 'sem valores'}</div></div>
+    <div class="tile o"><div class="l">Meta ${foco}</div><div class="v">${ftTemMeta(foco) ? brl(metaF) : '–'}</div><div class="s">${ftTemMeta(foco) && baseF ? sinalPct(metaF / baseF - 1) + ` sobre ${foco - 1}` : 'defina a meta abaixo'}</div></div>
+    <div class="tile g"><div class="l">Meta ${foco} atingida</div><div class="v">${mF.length && metaFr ? pct(realF / metaFr) : '–'}</div><div class="s">${mF.length ? `${brl(realF)} de ${brl(metaFr)} (${mF.length} ${mF.length === 1 ? 'mês' : 'meses'})` : 'ainda sem realizado'}</div></div>
+    <div class="tile"><div class="l">Maior faturamento</div><div class="v">${melhor ? brl(ftTotReal(melhor)) : '–'}</div><div class="s">${melhor ? `em ${melhor}` : ''}</div></div>
+    <div class="tile r"><div class="l">Crescimento médio ao ano</div><div class="v">${Number.isFinite(cagr) ? (cagr > 0 ? '+' : '') + pct(cagr) : '–'}</div><div class="s">${completos.length >= 2 ? `${completos[0]} a ${completos.at(-1)}` : ''}</div></div>
+  </div>`;
+
+  // ---------- metas do ano em foco ----------
+  const inp = (chg, m, v, ph = '') => `<input class="ft-in" data-chg="${chg}" data-m="${m}" value="${v}" placeholder="${ph}" inputmode="decimal">`;
+  const metaObj = d.meta[foco];
+  const linhasPj = MESES.map((n, m) => {
+    const b = ftReal(foco - 1, m), mt = ftMeta(foco, m), pe = ftPctEf(foco, m), rl = ftReal(foco, m), porValor = metaObj?.m?.[m] != null;
+    const pTxt = pe == null ? '' : (pe * 100).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + '%';
+    return `<tr><td class="l">${MESES_NOME[m]}</td>
+      <td class="r mut">${b == null ? '–' : num2(b)}</td>
+      <td class="r ft-e ${porValor ? 'impl' : ''}" title="${porValor ? '% calculado a partir da meta em R$' : '% de aumento sobre ' + (foco - 1)}">${inp('ftPct', m, pTxt, b == null ? 'sem base' : '0,0%')}</td>
+      <td class="r ft-e">${inp('ftMeta', m, mt == null ? '' : num2(mt), '0,00')}</td>
+      ${empR.map(p => `<td class="r mut">${mt == null ? '–' : num2(r2(mt * (Number(r[p.id]) || 0) / 100))}</td>`).join('')}
+      <td class="r ${ftAuto(foco) ? 'auto' : ''}">${rl == null ? '<span class="z">–</span>' : num2(rl) + (ftParcial(foco, m) ? '*' : '')}</td>
+      <td class="r ${rl != null && mt ? (rl >= mt ? 'pos' : 'neg') : ''}">${rl != null && mt ? pct(rl / mt) : '–'}</td>
+      <td class="r ${rl != null && mt != null ? clsSinal(rl - mt) : ''}">${rl != null && mt != null ? (rl - mt > 0 ? '+' : '') + num2(rl - mt) : '–'}</td></tr>`;
+  }).join('');
+  const tB = ftTotReal(foco - 1), tM = metaF, tR = realF, tMr = metaFr;
+  const pePj = `<tr class="s"><td class="l">Total ${foco}</td><td class="r">${num2(tB)}</td><td class="r">${tB && tM ? (tM / tB - 1 > 0 ? '+' : '') + pct(tM / tB - 1) : '–'}</td><td class="r">${num2(tM)}</td>
+    ${empR.map(p => `<td class="r">${num2(r2(tM * (Number(r[p.id]) || 0) / 100))}</td>`).join('')}
+    <td class="r">${mF.length ? num2(tR) : '–'}</td><td class="r">${mF.length && tMr ? pct(tR / tMr) : '–'}</td><td class="r ${clsSinal(tR - tMr)}">${mF.length ? (tR - tMr > 0 ? '+' : '') + num2(tR - tMr) : '–'}</td></tr>`;
+  const tabPj = `<table class="dre ft-pj"><thead><tr><th style="text-align:left">Mês</th><th>REALIZADO ${foco - 1}<small>base</small></th><th>AUMENTO %<small>sobre ${foco - 1}</small></th><th>META ${foco}<small>faturamento bruto</small></th>
+    ${empR.map(p => `<th>${esc(siglaEmpresa(p.id))}<small>${num2(Number(r[p.id]) || 0).replace(',00', '')}% da meta</small></th>`).join('')}
+    <th>REALIZADO ${foco}<small>${ftAuto(foco) ? 'automático' : 'digitado'}</small></th><th>ATINGIDO</th><th>DIFERENÇA</th></tr></thead><tbody>${linhasPj}${pePj}</tbody></table>`;
+
+  // ---------- histórico ----------
+  const fmtP = v => Number.isFinite(v) ? `<span class="${v < 0 ? 'neg' : 'pos'}">${v > 0 ? '+' : ''}${pct(v)}</span>` : '<span class="z">–</span>';
+  const varM = (a, m) => { const v = ftReal(a, m), b = ftReal(a - 1, m); return v != null && b ? v / b - 1 : NaN; };
+  const celH = (a, m) => {
+    const v = ftReal(a, m);
+    if (F.editando && !ftAuto(a)) return `<td class="ft-e">${`<input class="ft-in" data-chg="ftReal" data-a="${a}" data-m="${m}" value="${v == null ? '' : num2(v)}" inputmode="decimal">`}</td>`;
+    if (ftAuto(a)) return `<td class="auto" title="Automático: Receita Operacional Bruta dos lançamentos">${v == null ? '<span class="z">–</span>' : num2(v) + (ftParcial(a, m) ? '*' : '')}</td>`;
+    return `<td>${v == null ? '<span class="z">–</span>' : num2(v)}</td>`;
+  };
+  const linhasH = MESES.map((n, m) => `<tr><td class="l">${MESES_NOME[m]}</td>${anos.map(a => celH(a, m) + (F.var && a > anos[0] ? `<td class="var">${fmtP(varM(a, m))}</td>` : '')).join('')}</tr>`).join('');
+  const totVar = a => { const ms = ftMesesReal(a), b = ftSoma(ms.map(m => ftReal(a - 1, m))); return ms.length && b ? ftTotReal(a) / b - 1 : NaN; };
+  const peH = `<tr class="s"><td class="l">Total</td>${anos.map(a => `<td class="${ftAuto(a) ? 'auto' : ''}">${ftTemReal(a) ? num2(ftTotReal(a)) : '<span class="z">–</span>'}</td>${F.var && a > anos[0] ? `<td class="var" title="${ftMesesReal(a).length < 12 ? 'Comparado com os mesmos meses do ano anterior' : ''}">${fmtP(totVar(a))}</td>` : ''}`).join('')}</tr>
+    <tr class="p"><td class="l">Meta</td>${anos.map(a => `<td>${ftTemMeta(a) ? num2(ftTotMeta(a)) : ''}</td>${F.var && a > anos[0] ? '<td></td>' : ''}`).join('')}</tr>
+    <tr class="p"><td class="l">Meta atingida</td>${anos.map(a => { const ms = ftMesesReal(a), mt = ftSoma(ms.map(m => ftMeta(a, m))); return `<td>${ftTemMeta(a) && mt ? pct(ftTotReal(a) / mt) : ''}</td>${F.var && a > anos[0] ? '<td></td>' : ''}`; }).join('')}</tr>`;
+  const tabH = `<table class="dre ft-h"><thead><tr><th style="text-align:left">Meses / Ano</th>${anos.map(a => `<th class="${ftAuto(a) ? 'auto' : ''}">${a}${ftAuto(a) ? '<small>automático</small>' : ''}</th>${F.var && a > anos[0] ? `<th class="var">VAR. ${String(a - 1).slice(2)}/${String(a).slice(2)}</th>` : ''}`).join('')}</tr></thead><tbody>${linhasH}${peH}</tbody></table>`;
+
+  $('main').innerHTML = `${cab}
+    <div class="barra">
+      <div class="filtros">
+        <span class="pj-st" id="ft_st"></span>
+        <button class="mini" data-act="ftImpArq" title="Importar de novo a partir de uma planilha .xlsx no mesmo formato">⬆ Importar planilha</button>
+        <input type="file" id="ft_arq" accept=".xlsx,.xls,.xlsm" data-chg="ftArquivo" hidden>
+        ${botoesPDF()}
+      </div>
+    </div>
+    ${tiles}
+    <div class="dgrid">
+      ${cartaoFt('ft1', 'Faturamento anual', `realizado e meta de cada ano, e o % de aumento ou redução sobre o ano anterior · clique em um ano para ver as metas dele${anos.includes(Y0) && mY0.length < 12 ? ` · * ${Y0} até ${MESES_NOME[mY0.at(-1) ?? 0]}` : ''}`, ftGrafAnual(anos),
+        `<div class="leg"><span><i style="background:${FT_COR.real}"></i>Realizado</span><span><i style="background:${FT_COR.meta}"></i>Meta</span><span><i style="background:${FT_SOBE}"></i>Aumento %</span><span><i style="background:${FT_DESCE}"></i>Redução %</span></div>`)}
+    </div>
+
+    <section class="ft-sec">
+      <div class="ft-sec-h">
+        <div><div class="graf-t">Metas de faturamento</div><div class="dsub">Digite o % de aumento sobre ${foco - 1} ou a meta em R$ de cada mês. Ao salvar, a meta vai para a Projeção DRE (Receita Operacional Bruta).</div></div>
+        <div class="ano"><button data-act="ftFoco" data-d="-1" aria-label="Ano anterior">‹</button><span>${foco}</span><button data-act="ftFoco" data-d="1" aria-label="Próximo ano">›</button></div>
+      </div>
+      <div class="ft-ferr">
+        <label class="ft-lb">Mesmo % em todos os meses <input id="ft_pct_todos" class="ft-in" placeholder="10%" inputmode="decimal" style="width:80px"></label><button class="mini" data-act="ftPctTodos">Aplicar</button>
+        <span class="sep"></span>
+        <span class="ft-lb">Divisão na Projeção DRE</span>${S.planilhas.map(p => `<label class="ft-rat" style="--ec:${esc(corEmpresa(p.id))}"><i></i>${esc(siglaEmpresa(p.id))} <input class="ft-in" data-chg="ftRateio" data-id="${p.id}" value="${num2(Number(r[p.id]) || 0).replace(',00', '')}%" inputmode="decimal"></label>`).join('')}
+        ${Math.abs(ftSomaRateio(r) - 100) > 0.01 ? `<span class="neg"><b>soma ${num2(ftSomaRateio(r))}% — precisa dar 100%</b></span>` : ''}
+        <span class="sp"></span>
+        ${metaObj ? `<button class="mini" data-act="ftLimparMeta">Limpar metas de ${foco}</button>` : ''}
+        <button class="btn" data-act="ftLancar">Lançar na Projeção DRE ${foco}</button>
+      </div>
+      <div class="ft-sync" id="ft_sync">${ftTxtSync(foco)}</div>
+      <div class="tabwrap">${tabPj}</div>
+    </section>
+    <div class="dgrid" style="margin-top:14px">
+      ${cartaoFt('ft2', `Mês a mês · ${foco}`, `realizado de ${foco - 1} (base), meta e realizado de ${foco}`, ftGrafMeses(foco),
+        `<div class="leg"><span><i style="background:${FT_COR.base}"></i>Realizado ${foco - 1}</span><span><i style="background:${FT_COR.meta}"></i>Meta ${foco}</span><span><i style="background:${FT_COR.real}"></i>Realizado ${foco}</span></div>`)}
+    </div>
+
+    <div class="an-tab-h">
+      <div><b>Histórico mês a mês</b> <span class="mut">· ${anos[0]} a ${anos.at(-1)}</span></div>
+      <div class="filtros">
+        <button class="mini ${F.editando ? 'on' : ''}" data-act="ftEditar">${F.editando ? '✓ Concluir edição' : `✎ Editar valores até ${FT_ANO_AUTO - 1}`}</button>
+        <label class="chk"><input type="checkbox" data-chg="ftVar" ${F.var ? 'checked' : ''}> Mostrar variação %</label>
+      </div>
+    </div>
+    <div class="tabwrap congela">${tabH}</div>
+    <p class="dica">Variação = cada mês comparado com o mesmo mês do ano anterior. Colunas azuladas são automáticas (lançamentos de todas as empresas, data do lançamento); * = mês ainda em andamento.</p>`;
+  const tw = document.querySelector('#main .ft-h')?.closest('.tabwrap');      // histórico começa nos anos mais recentes
+  if (tw && !F.editando) tw.scrollLeft = tw.scrollWidth;
+}
+const cartaoFt = (id, tit, sub, svg, legenda) => `
+  <section class="graf dcard s12" id="${id}">
+    <div class="dhead"><div><div class="graf-t">${tit}</div><div class="dsub">${sub}</div></div></div>
+    ${legenda}${svg}<div class="tip" hidden></div>
+  </section>`;
+// re-desenha mantendo o foco no campo seguinte (ao sair com Tab)
+function ftRedesenhar() {
+  const a = document.activeElement, k = a?.matches?.('.ft-in') ? [a.dataset.chg, a.dataset.a, a.dataset.m, a.dataset.id, a.id].join('|') : null;
+  const y = window.scrollY;
+  renderFaturamento(); window.scrollTo(0, y);
+  if (k) { const n = [...document.querySelectorAll('#main .ft-in')].find(e => [e.dataset.chg, e.dataset.a, e.dataset.m, e.dataset.id, e.id].join('|') === k); if (n) { n.focus(); n.select?.(); } }
+}
+function ftMetaDo(a) { const d = S.ft.d; d.meta[a] ||= { m: ft12(), pct: ft12() }; d.meta[a].m ||= ft12(); d.meta[a].pct ||= ft12(); return d.meta[a]; }
 
 /* ======================= FLUXO DE CAIXA ACUMULADO ======================= */
 // Visão anual mês a mês: saldo inicial, entradas e saídas por grupo, resultado e saldo acumulado.
@@ -5608,6 +6060,7 @@ function infoRelatorio() {
   if (v === 'lancamentos') return { t: 'Lançamentos', emp: nomeEmpresa(S.planilhaId), per, cor: corEmpresa(S.planilhaId) };
   if (v === 'markup') return { t: 'Markup de Venda', emp: nomeEmpresa(S.empresaVis), per: String(S.ano), cor: corEmpresa(S.empresaVis) };
   if (v === 'dash') { const P = periodoDash(); return { t: 'Dashboard', emp: nomeNaTela(S.empresaVis, 'DASHBOARD'), per: `${P.rot} de ${S.ano}`, cor: corEmpresa(S.empresaVis) }; }
+  if (v === 'faturamento') return { t: 'Histórico de Faturamento e Metas', emp: `Consolidado (${S.planilhas.map(p => siglaEmpresa(p.id)).join(' + ')})`, per: `Metas ${S.ft?.foco ?? ''}`, cor: '#f37021' };
   if (v === 'analise') { const P = periodoAn(); return { t: 'Análise por Grupo e Categoria', emp: `${nomeNaTela(S.empresaVis, 'ANÁLISE')} · ${anNomeEscopo()}`, per: `${P.pRot} vs ${P.cRot}`, cor: corEmpresa(S.empresaVis) }; }
   if (v === 'fluxoAcum') return { t: 'Fluxo de Caixa Acumulado', emp: nomeNaTela(S.empresaVis, 'FLUXO ACUMULADO'), per: String(S.ano), cor: corEmpresa(S.empresaVis) };
   if (v === 'custos') return { t: 'Custos Fixos', emp: S.cf?.emp === 'all' ? 'Todas as empresas' : nomeEmpresa(S.cf?.emp), per: '' };
@@ -5696,6 +6149,10 @@ function analiseBfx() {
 // seções do relatório: [{ titulo, nota, el }]
 function secoesPDF() {
   if (S.view === 'projecao') return secoesPDFProjecao();
+  if (S.view === 'faturamento') {
+    const t = [...document.querySelectorAll('#main .tabwrap table')];
+    return [[t[0], `Metas de faturamento ${S.ft.foco}`], [t[1], 'Histórico de faturamento mês a mês']].filter(([el]) => el).map(([el, titulo]) => ({ titulo, el: limparTabela(el) }));
+  }
   const v = S.view, tabs = [...document.querySelectorAll('#main .tabwrap table')];
   if (!tabs.length && v === 'cadastros' && S.cadTab === 'grupos_dre') return [{ titulo: 'Estrutura da DRE', el: tabelaGruposDRE() }];
   if (v === 'bancos' && S.bk.aba === 'fluxo') return [{ titulo: `Fluxo de caixa diário · ${S.bk.fxDados.V.rot} · ${fmtMes(S.bk.fx.mes)}`, nota: analiseBfx(), el: tabelaBfxPDF() }];
@@ -6710,6 +7167,29 @@ const ACOES = {
     const nome = t === 'g' ? (M.grupo[id]?.nome ?? 'Sem grupo') : t === 'c' ? planoLabel(Number(id)) : t === 'ci' || t === 'i' ? (d.n || id) : anNomeEscopo();
     abrirLista({ titulo: nome, sub: `${nomeNaTela(S.empresaVis, 'ANÁLISE')} · ${rot}`, cor: corEmpresa(S.empresaVis), ini, fim, pid, pred: l => anNoEscopo(l) && k(l) });
   },
+  ftSeed: () => ftAplicarImport(ftCopia(FT_SEED), `Importar o histórico da planilha "${FT_ARQ_SEED}"?`),
+  ftImpArq: () => { const i = $('ft_arq'); if (i) { i.value = ''; i.click(); } },
+  ftNovo: () => { S.ft.d = ftVazio(); ftAgendar(); renderFaturamento(); },
+  ftFoco: d => { S.ft.foco += Number(d.d); renderFaturamento(); },
+  ftFocoAno: d => { S.ft.foco = Number(d.a); renderFaturamento(); document.querySelector('.ft-sec')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+  ftEditar: () => { S.ft.editando = !S.ft.editando; renderFaturamento(); if (S.ft.editando) document.querySelector('.ft-h .ft-in')?.closest('.tabwrap')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); },
+  ftPctTodos: () => {
+    const t = $('ft_pct_todos')?.value.trim(), v = pjNum(t);
+    if (!t || !Number.isFinite(v)) return toast('Informe o % de aumento (ex.: 10 ou 10,5).', true);
+    const x = ftMetaDo(S.ft.foco); for (let m = 0; m < 12; m++) { x.pct[m] = v / 100; x.m[m] = null; }
+    ftAgendar([S.ft.foco]); ftRedesenhar(); toast(`${num2(v)}% aplicado em todos os meses de ${S.ft.foco}.`);
+  },
+  ftLimparMeta: () => {
+    if (!confirm(`Apagar as metas de ${S.ft.foco}? A Receita Operacional Bruta da Projeção DRE ${S.ft.foco} também fica vazia.`)) return;
+    delete S.ft.d.meta[S.ft.foco]; ftAgendar([S.ft.foco]); renderFaturamento();
+  },
+  ftLancar: async () => {
+    await ftGravar();
+    if (await ftLancarProjecao(S.ft.foco)) {
+      try { await store.setParam(FT_CHAVE, S.ft.d); } catch (e) {}
+      toast(`Meta de ${S.ft.foco} lançada na Projeção DRE (${ftTxtRateio()}).`); renderFaturamento();
+    }
+  },
   dreMes: d => { const s = mesesOcultosDRE(), m = Number(d.m); s.has(m) ? s.delete(m) : s.add(m); setMesesOcultosDRE(s); },
   dreMeses: d => {
     const com = S.dre.dados.comDados, todos = [...Array(12).keys()];
@@ -6753,6 +7233,34 @@ const MUDANCAS = {
   },
   mkIgnorar: el => { S.mk.prm.ignorarAtual = el.checked; salvarMarkup(el.checked ? 'Mês atual fora da média.' : 'Mês atual incluído na média.'); },
   mkBase: el => { S.mkBase = el.value; atualizarSimulador(); },
+  ftArquivo: el => ftArquivo(el.files?.[0]),
+  ftVar: el => { S.ft.var = el.checked; renderFaturamento(); },
+  ftReal: el => {
+    const a = Number(el.dataset.a), m = Number(el.dataset.m), t = el.value.trim(), v = t ? pjNum(t) : null;
+    if (t && !Number.isFinite(v)) { toast('Valor inválido.', true); return ftRedesenhar(); }
+    (S.ft.d.real[a] ||= ft12())[m] = v == null ? null : r2(v);
+    ftAgendar(ftSyncDoReal(a)); ftRedesenhar();
+  },
+  ftPct: el => {
+    const a = S.ft.foco, m = Number(el.dataset.m), t = el.value.trim(), v = t ? pjNum(t) : null;
+    if (t && !Number.isFinite(v)) { toast('Percentual inválido.', true); return ftRedesenhar(); }
+    const x = ftMetaDo(a); x.pct[m] = v == null ? null : v / 100; x.m[m] = null;
+    if (v != null && ftReal(a - 1, m) == null) toast(`Sem realizado de ${MESES_NOME[m]}/${a - 1} para aplicar o %. Digite a meta em R$.`, true);
+    ftAgendar([a]); ftRedesenhar();
+  },
+  ftMeta: el => {
+    const a = S.ft.foco, m = Number(el.dataset.m), t = el.value.trim(), v = t ? pjNum(t) : null;
+    if (t && !Number.isFinite(v)) { toast('Valor inválido.', true); return ftRedesenhar(); }
+    const x = ftMetaDo(a); x.m[m] = v == null ? null : r2(v); x.pct[m] = null;
+    ftAgendar([a]); ftRedesenhar();
+  },
+  ftRateio: el => {
+    const t = el.value.trim(), v = t ? pjNum(t) : 0;
+    if (!Number.isFinite(v) || v < 0 || v > 100) { toast('Informe um percentual entre 0 e 100.', true); return ftRedesenhar(); }
+    S.ft.d.rateio = { ...ftRateio(), [el.dataset.id]: r2(v) };
+    const ok = Math.abs(ftSomaRateio(S.ft.d.rateio) - 100) < 0.01;
+    ftAgendar(ok && ftTemMeta(S.ft.foco) ? [S.ft.foco] : []); ftRedesenhar();
+  },
   anPer: el => { S.an.per = el.value; renderAnalise(); },
   anGrupo: el => { S.an.grupo = Number(el.value) || null; S.an.conta = null; S.an.abertos.clear(); renderAnalise(); },
   anConta: el => { const c = Number(el.value) || null; S.an.conta = c; if (c) S.an.grupo = M.plano[c]?.grupo_id ?? S.an.grupo; S.an.abertos.clear(); renderAnalise(); },
