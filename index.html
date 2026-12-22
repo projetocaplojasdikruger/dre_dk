@@ -893,6 +893,9 @@ table.lanc tr.lin.lanc-flash td{animation:lancFlash 2.2s ease-out}
 .imp-map .seta{color:var(--muted);text-align:center}
 .imp-map select,.imp-map .cb-inp{width:100%;border:1px solid #cfd0d4;border-radius:6px;padding:7px 9px;font-size:12.5px;background:#fff;min-height:34px}
 .imp-map .pend select,.imp-map .pend .cb-inp{border-color:#e8a33d;background:#fff8ec}
+#imp{max-height:92vh;overflow-y:auto}#imp>*{flex-shrink:0}#imp .ls-tab{min-height:240px;max-height:46vh}#imp>.mf{position:sticky;bottom:0;background:#fff;z-index:6}
+.imp-sug{color:#b35900}
+.imp-sal label{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:12.5px;padding:4px 0;cursor:pointer}.imp-sal label>b{min-width:140px}
 .imp-fil{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 20px 8px}
 .imp-fil .mut{font-size:11.5px}
 .imp-fil .seg small{font-weight:700;opacity:.65;margin-left:3px}
@@ -1592,6 +1595,7 @@ class LocalStore {
     return this.db.transferencias.filter(t => (!ini || t.data >= ini) && (!fim || t.data <= fim))
       .map(t => ({ ...t })).sort((a, b) => a.data.localeCompare(b.data) || a.id - b.id);
   }
+  async pagosDepois(d) { return this.db.lancamentos.filter(l => l.banco_id && l.data_lancamento < d && l.data_pagamento >= d).map(l => ({ ...l })); }
   async saldoAte(pid, data) {
     let s = this.db.planilhas.filter(p => pid == null || p.id === pid).reduce((a, p) => a + (Number(p.saldo_inicial) || 0), 0);
     for (const l of this.db.lancamentos)
@@ -1660,6 +1664,7 @@ class SupaStore {
       return q.order('data').order('id');
     });
   }
+  async pagosDepois(d) { return this.todos(() => this.c.from('lancamentos').select('*').not('banco_id', 'is', null).lt('data_lancamento', d).gte('data_pagamento', d).order('id')); }
   async saldoAte(pid, data) {
     const { data: v, error } = await this.c.rpc('saldo_ate', { p_planilha: pid, p_data: data });
     this.erro(error); return Number(v) || 0;
@@ -1711,9 +1716,39 @@ const S = {
 };
 const M = { banco: {}, grupo: {}, plano: {}, gdre: {}, planilha: {} };
 
+/* ---------- início do controle dos bancos ----------
+   Lançamentos e transferências anteriores a esta data entram na DRE, no fluxo e nas análises, mas NÃO mexem no saldo dos bancos.
+   O saldo inicial cadastrado em cada banco (e empresa) é o da véspera desta data. Pode ser alterado em Cadastros > Bancos. */
+const BI_CHAVE = 'banco_inicio', BI_PADRAO = '2026-11';
+let BINI = `${BI_PADRAO}-01`;                                     // '' = sem data de início (conta tudo)
+async function carregarBini() {
+  const v = await store.getParam(BI_CHAVE);
+  BINI = v && typeof v.mes === 'string' ? (v.mes ? `${v.mes}-01` : '') : `${BI_PADRAO}-01`;
+}
+// data em que o lançamento passou pelo banco (null = não conta). Lançamento antigo pago depois do início conta no dia do pagamento.
+const dataNoBanco = l => !pagoNoBanco(l) ? null : !BINI || l.data_lancamento >= BINI ? l.data_lancamento : l.data_pagamento >= BINI ? l.data_pagamento : null;
+const lancsVirados = async (fim, pid = null) => !BINI || fim < BINI ? [] : (await store.pagosDepois(BINI)).filter(l => l.data_pagamento <= fim && (pid == null || l.planilha_id === pid));
+async function saldosBancos(data) {
+  if (!BINI) return store.saldosBancos(data);
+  if (data < BINI) return Object.fromEntries(S.bancos.map(b => [b.id, 0]));
+  const [v, base, vir] = await Promise.all([store.saldosBancos(data), store.saldosBancos(BINI), lancsVirados(addDias(data, -1))]);
+  const s = Object.fromEntries(S.bancos.map(b => [b.id, (Number(b.saldo_inicial) || 0) + (Number(v[b.id]) || 0) - (Number(base[b.id]) || 0)]));
+  for (const l of vir) if (l.banco_id in s) s[l.banco_id] += sinal(l) * Number(l.valor);
+  for (const k in s) s[k] = r2(s[k]);
+  return s;
+}
+// saldo da empresa: o saldo inicial do cadastro também é o da véspera do início
+async function saldoAte(pid, data) {
+  if (!BINI) return store.saldoAte(pid, data);
+  const [v, base] = await Promise.all([store.saldoAte(pid, data), store.saldoAte(pid, BINI)]);
+  return r2(S.planilhas.filter(p => pid == null || p.id === pid).reduce((a, p) => a + (Number(p.saldo_inicial) || 0), 0) + v - base);
+}
+const notaBini = () => BINI ? `Controle dos bancos a partir de <b>${fmtData(BINI)}</b>: o que foi lançado antes não altera o saldo dos bancos.` : '';
+
 async function recarregarCadastros() {
   [S.planilhas, S.bancos, S.grupos, S.grupos_dre, S.plano_contas] = await Promise.all(
     ['planilhas', 'bancos', 'grupos', 'grupos_dre', 'plano_contas'].map(t => store.list(t)));
+  await carregarBini();
   M.banco = Object.fromEntries(S.bancos.map(b => [b.id, b]));
   M.grupo = Object.fromEntries(S.grupos.map(g => [g.id, g]));
   M.plano = Object.fromEntries(S.plano_contas.map(p => [p.id, p]));
@@ -2003,7 +2038,7 @@ async function viewLancamentos() {
   }
   const { ini, fim } = periodoMes();
   try {
-    [S.lancs, S.saldoAnt] = await Promise.all([store.lancs({ ini, fim, planilha_id: S.planilhaId }), store.saldoAte(S.planilhaId, ini)]);
+    [S.lancs, S.saldoAnt] = await Promise.all([store.lancs({ ini, fim, planilha_id: S.planilhaId }), saldoAte(S.planilhaId, ini)]);
   } catch (e) { toast(e.message, true); S.lancs = []; S.saldoAnt = 0; }
   renderLancamentos();
 }
@@ -2256,7 +2291,7 @@ function renderPainel() {
   for (const l of S.lancs) {
     const v = Number(l.valor), s = sinal(l);
     if (s > 0) rec += v; else desp += v;
-    if (pagoNoBanco(l)) porBanco[l.banco_id] = (porBanco[l.banco_id] || 0) + s * v;
+    if (dataNoBanco(l)) porBanco[l.banco_id] = (porBanco[l.banco_id] || 0) + s * v;
     const st = situacao(l);
     if (st !== 'pago') { nAb++; if (s > 0) aReceber += v; else aPagar += v; if (st === 'vencido') venc++; }
   }
@@ -2981,7 +3016,7 @@ async function viewFluxo() {
   const { ini, fim } = periodoMes();
   const pid = S.empresaVis === 'all' ? null : S.empresaVis;
   let lancs = [], saldo0 = 0;
-  try { [lancs, saldo0] = await Promise.all([store.lancs({ ini, fim, planilha_id: pid }), store.saldoAte(pid, ini)]); }
+  try { [lancs, saldo0] = await Promise.all([store.lancs({ ini, fim, planilha_id: pid }), saldoAte(pid, ini)]); }
   catch (e) { toast(e.message, true); }
   const nd = ultimoDia(S.ano, S.mes);
   const dias = Array.from({ length: nd }, (_, i) => ({ dia: i + 1, data: `${S.ano}-${pad(S.mes + 1)}-${pad(i + 1)}`, ent: 0, sai: 0, itens: [] }));
@@ -3921,7 +3956,7 @@ async function viewDash() {
   const ini = P.pini < `${S.ano}-01-01` ? P.pini : `${S.ano}-01-01`, depois = addDias(P.fim, 1);
   let lancs = [], saldo = 0, saldosB = {}, abertos = [];
   try {
-    [lancs, saldo, saldosB, abertos] = await Promise.all([store.lancs({ ini, fim: `${S.ano}-12-31`, planilha_id: pid }), store.saldoAte(pid, depois), store.saldosBancos(depois),
+    [lancs, saldo, saldosB, abertos] = await Promise.all([store.lancs({ ini, fim: `${S.ano}-12-31`, planilha_id: pid }), saldoAte(pid, depois), saldosBancos(depois),
       store.lancs({ ini: `${hoje.getFullYear() - 1}-01-01`, fim: addDias(HOJE, 120), planilha_id: pid })]);
     abertos = abertos.filter(emAberto).sort((a, b) => vencimento(a).localeCompare(vencimento(b)));
   } catch (e) { toast(e.message, true); }
@@ -5169,8 +5204,8 @@ function ftMetaDo(a) { const d = S.ft.d; d.meta[a] ||= { m: ft12(), pct: ft12() 
 // Se a empresa ainda não tem nenhum banco ligado, usa o saldo inicial do cadastro da empresa.
 async function caixaInicial(pid, data) {
   const bs = bancosSoDaEmpresa(pid);
-  if (pid != null && !bs.length) return { valor: await store.saldoAte(pid, data), bancos: [], fonte: 'empresa' };
-  const saldos = await store.saldosBancos(data);
+  if (pid != null && !bs.length) return { valor: await saldoAte(pid, data), bancos: [], fonte: 'empresa' };
+  const saldos = await saldosBancos(data);
   const bancos = bs.map(b => ({ b, v: r2(Number(saldos[b.id]) || 0) }));
   return { valor: r2(bancos.reduce((a, x) => a + x.v, 0)), bancos, fonte: 'bancos' };
 }
@@ -5178,7 +5213,7 @@ async function caixaInicial(pid, data) {
 async function viewFluxoAcum() {
   const pid = S.empresaVis === 'all' ? null : S.empresaVis;
   let lancs = [], s0 = 0, cx = { valor: 0, bancos: [], fonte: 'bancos' };
-  try { [lancs, cx] = await Promise.all([store.lancs({ ini: `${S.ano}-01-01`, fim: `${S.ano}-12-31`, planilha_id: pid }), caixaInicial(pid, `${S.ano}-01-01`)]); s0 = cx.valor; }
+  try { [lancs, cx] = await Promise.all([store.lancs({ ini: `${S.ano}-01-01`, fim: `${S.ano}-12-31`, planilha_id: pid }), caixaInicial(pid, BINI && BINI.slice(0, 4) === String(S.ano) ? BINI : `${S.ano}-01-01`)]); s0 = cx.valor; }
   catch (e) { toast(e.message, true); }
   const z = () => Array(12).fill(0);
   const grp = {}, conta = {}, ent = z(), sai = z(), comDados = new Set();
@@ -5191,14 +5226,16 @@ async function viewFluxoAcum() {
   }
   const ini = z(), fim = z();
   let s = s0;
-  for (let m = 0; m < 12; m++) { ini[m] = s; s = r2(s + ent[m] - sai[m]); fim[m] = s; }
-  S.fa = { ...(S.fa || {}), grp, conta, ent, sai, ini, fim, s0, cx, comDados, abertos: S.fa?.abertos || new Set() };
+  // meses antes do início do controle dos bancos: mostram o resultado, mas não têm saldo
+  const mi = !BINI || BINI < `${S.ano}-01-01` ? 0 : BINI > `${S.ano}-12-31` ? 12 : Number(BINI.slice(5, 7)) - 1;
+  for (let m = 0; m < 12; m++) { if (m < mi) { ini[m] = fim[m] = null; continue; } ini[m] = s; s = r2(s + ent[m] - sai[m]); fim[m] = s; }
+  S.fa = { ...(S.fa || {}), grp, conta, ent, sai, ini, fim, s0, cx, mi, comDados, abertos: S.fa?.abertos || new Set() };
   renderFluxoAcum();
 }
 
 function graficoSaldo(fim, ultimo) {
   // uma série só (saldo acumulado), um eixo; valor completo em cada ponto e dica ao passar o mouse
-  const meses = [...Array(ultimo + 1).keys()];
+  const meses = [...Array(ultimo + 1).keys()].filter(m => fim[m] != null);
   if (!meses.length) return '';
   const vals = meses.map(m => fim[m]), sc = escala(Math.min(0, ...vals), Math.max(0, ...vals));
   const W = 1000, R = 16, B = 30, fs = 11, L = margemEixo(sc, 78), slot = (W - L - R) / 12;
@@ -5208,7 +5245,7 @@ function graficoSaldo(fim, ultimo) {
   let grade = '';
   for (let v = lo; v <= hi + sc.passo / 2; v += sc.passo) grade += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="${Math.abs(v) < 1e-6 ? 'zero' : 'gl'}"/><text x="${L - 8}" y="${y(v) + 4}" class="ax" text-anchor="end">${numEixo(v)}</text>`;
   const pts = meses.map(m => `${x(m)},${y(fim[m])}`).join(' ');
-  const area = `${x(0)},${y(Math.max(lo, 0))} ${pts} ${x(ultimo)},${y(Math.max(lo, 0))}`;
+  const area = `${x(meses[0])},${y(Math.max(lo, 0))} ${pts} ${x(ultimo)},${y(Math.max(lo, 0))}`;
   const rotulos = meses.map(m => rotuloCol(x(m), y(fim[m]) - 5, y(fim[m]), fim[m], emPe, { fs, peso: 700, cor: fim[m] < 0 ? '#c62828' : '#2a2b2f' })).join('');
   return `<div class="graf" id="grafSaldo">
     <div class="graf-t">Saldo acumulado mês a mês <span class="mut">· passe o mouse sobre os meses</span></div>
@@ -5227,7 +5264,7 @@ function graficoSaldo(fim, ultimo) {
 }
 
 function renderFluxoAcum() {
-  const { grp, conta, ent, sai, ini, fim, s0, cx, comDados, abertos } = S.fa;
+  const { grp, conta, ent, sai, ini, fim, s0, cx, mi, comDados, abertos } = S.fa, dIni = mi && mi < 12 ? `01/${pad(mi + 1)}/${S.ano}` : `01/01/${S.ano}`;
   const cfg = cfgTela('fluxoAcum');
   const anoAtual = S.ano === hoje.getFullYear();
   const ultimo = comDados.size ? Math.max(...comDados) : (S.ano < hoje.getFullYear() ? 11 : -1);
@@ -5256,14 +5293,14 @@ function renderFluxoAcum() {
   const pior = mesesRes.length ? mesesRes.reduce((a, m) => res[m] < res[a] ? m : a) : null;
 
   const body = `
-    <tr class="si"><td class="l">Saldo inicial do mês <span class="mut" style="font-weight:500">(caixa dos bancos)</span></td>${meses.map(m => `<td class="${fut(m)}">${fmt(ini[m])}</td>`).join('')}${cfg.cols.map(k => k === 'total' ? `<td class="tot" title="Saldo no início do ano">${fmt(s0)}</td>` : '<td><span class="z">–</span></td>').join('')}</tr>
+    <tr class="si"><td class="l">Saldo inicial do mês <span class="mut" style="font-weight:500">(caixa dos bancos)</span></td>${meses.map(m => `<td class="${fut(m)}">${fmt(ini[m])}</td>`).join('')}${cfg.cols.map(k => k === 'total' ? `<td class="tot" title="Saldo em ${dIni}">${fmt(s0)}</td>` : '<td><span class="z">–</span></td>').join('')}</tr>
     ${secao('ENTRADAS', 'e')}${blocoGrupos('RECEITA')}
     ${linha('te', 'Total de entradas', ent, tEnt, true, '', 'data-act="faCel" data-t="e"')}
     ${secao('SAÍDAS', 's')}${blocoGrupos('DESPESA')}
     ${linha('ts', 'Total de saídas', sai, tSai, true, '', 'data-act="faCel" data-t="s"')}
     ${linha('res', 'Resultado do mês', res, tRes, true)}
     ${linha('racc', 'Resultado acumulado no ano', resAcum, tRes, false)}
-    <tr class="sacc"><td class="l">Saldo acumulado</td>${meses.map(m => `<td class="${fut(m)} ${fim[m] < 0 ? 'negs' : ''}">${num2(fim[m])}</td>`).join('')}${cfg.cols.map(k => k === 'total' ? `<td class="tot" title="Saldo no fim do período">${num2(saldoAtual)}</td>` : '<td>–</td>').join('')}</tr>`;
+    <tr class="sacc"><td class="l">Saldo acumulado</td>${meses.map(m => `<td class="${fut(m)} ${fim[m] < 0 ? 'negs' : ''}">${fim[m] == null ? '–' : num2(fim[m])}</td>`).join('')}${cfg.cols.map(k => k === 'total' ? `<td class="tot" title="Saldo no fim do período">${num2(saldoAtual)}</td>` : '<td>–</td>').join('')}</tr>`;
 
   $('main').innerHTML = `
     ${bannerEmpresa(S.empresaVis, 'FLUXO ACUMULADO')}
@@ -5274,7 +5311,7 @@ function renderFluxoAcum() {
       <div class="filtros"><button class="mini" data-act="faTodos">${abertos.size ? 'Recolher contas' : 'Expandir contas'}</button>${botaoPers('fluxoAcum')}${botoesPDF()}</div>
     </div>
     <div class="tiles">
-      <div class="tile"><div class="l">Caixa inicial dos bancos</div><div class="v ${clsSinal(s0)}">${brl(s0)}</div><div class="s">em 01/01/${S.ano} · ${cx?.fonte === 'empresa' ? 'saldo do cadastro da empresa' : `${cx?.bancos.length || 0} banco(s)`}</div></div>
+      <div class="tile"><div class="l">Caixa inicial dos bancos</div><div class="v ${clsSinal(s0)}">${brl(s0)}</div><div class="s">em ${dIni} · ${cx?.fonte === 'empresa' ? 'saldo do cadastro da empresa' : `${cx?.bancos.length || 0} banco(s)`}</div></div>
       <div class="tile g"><div class="l">Entradas no ano</div><div class="v">${brl(tEnt)}</div></div>
       <div class="tile r"><div class="l">Saídas no ano</div><div class="v">${brl(tSai)}</div></div>
       <div class="tile o"><div class="l">Resultado acumulado</div><div class="v ${clsSinal(tRes)}">${brl(tRes)}</div><div class="s">${melhor != null ? `Melhor: ${MESES_NOME[melhor]} · Pior: ${MESES_NOME[pior]}` : ''}</div></div>
@@ -5282,12 +5319,12 @@ function renderFluxoAcum() {
     </div>
     ${cx?.fonte === 'empresa'
       ? `<div class="cx-bancos aviso">Nenhum banco ligado a ${esc(nomeEmpresa(S.empresaVis))} — o caixa inicial vem do saldo do cadastro da empresa. <a href="#" data-act="cadTab" data-t="bancos">Ligar bancos à empresa</a></div>`
-      : `<div class="cx-bancos"><span class="lbl">Caixa inicial por banco · 01/01/${S.ano}</span>${(cx?.bancos || []).map(({ b, v }) => `<span class="bk-chip">${iconeBanco(b, 18)}<span>${esc(b.nome)}</span><b class="${v < 0 ? 'neg' : ''}">${num2(v)}</b></span>`).join('') || '<span class="mut">sem bancos</span>'}</div>`}
+      : `<div class="cx-bancos"><span class="lbl">Caixa inicial por banco · ${dIni}</span>${(cx?.bancos || []).map(({ b, v }) => `<span class="bk-chip">${iconeBanco(b, 18)}<span>${esc(b.nome)}</span><b class="${v < 0 ? 'neg' : ''}">${num2(v)}</b></span>`).join('') || '<span class="mut">sem bancos</span>'}</div>`}
     <div class="tabwrap congela"><table class="facum ${cfg.compacto ? 'compacto' : ''}">
       <thead><tr><th style="text-align:left">Fluxo de caixa ${S.ano}</th>${meses.map(m => `<th class="${fut(m)}">${MESES[m]}</th>`).join('')}${cfg.cols.map(k => `<th>${colDef('fluxoAcum', k).h.toUpperCase()}</th>`).join('')}</tr></thead>
       <tbody>${body}</tbody>
     </table></div>
-    <p class="dica">Usa a data do lançamento. Meses futuros aparecem esmaecidos. Transferências entre bancos não alteram o caixa da empresa.</p>`;
+    <p class="dica">Usa a data do lançamento. Meses futuros aparecem esmaecidos. Transferências entre bancos não alteram o caixa da empresa. ${mi ? notaBini() + ' Por isso os meses anteriores mostram o resultado, sem saldo.' : ''}</p>`;
 }
 
 function dicaGrafico(alvo) {
@@ -5313,15 +5350,19 @@ async function viewBancos() {
   const B = S.bk;
   if (!B.ini) { const p = periodoMes(); B.ini = p.ini; B.fim = p.fim; }
   let saldos = {}, lancs = [], transfs = [];
-  try { [saldos, lancs, transfs] = await Promise.all([store.saldosBancos(B.ini), store.lancs({ ini: B.ini, fim: B.fim }), store.transfs({ ini: B.ini, fim: B.fim })]); }
+  try { [saldos, lancs, transfs] = await Promise.all([saldosBancos(BINI && B.ini < BINI && B.fim >= BINI ? BINI : B.ini), store.lancs({ ini: B.ini, fim: B.fim }), store.transfs({ ini: B.ini, fim: B.fim })]);
+    const tem = new Set(lancs.map(l => l.id)), vir = await lancsVirados(B.fim);
+    lancs = [...lancs, ...vir.filter(l => !tem.has(l.id))];
+    transfs = transfs.filter(t => !BINI || t.data >= BINI); }
   catch (e) { toast(e.message, true); }
   const mv = Object.fromEntries(S.bancos.map(b => [b.id, { ent: 0, sai: 0 }]));
   const movs = [];
   for (const l of lancs) {
-    if (!pagoNoBanco(l)) continue;                     // em aberto: ainda não passou por nenhum banco
+    const dBco = dataNoBanco(l);
+    if (!dBco || dBco < B.ini || dBco > B.fim) continue;   // em aberto ou anterior ao início do controle dos bancos
     const v = sinal(l) * Number(l.valor);
     if (mv[l.banco_id]) mv[l.banco_id][v > 0 ? 'ent' : 'sai'] += Math.abs(v);
-    movs.push({ lanc: l, data: l.data_lancamento, ord: l.id, banco: l.banco_id, emp: l.planilha_id, desc: l.item, conta: planoLabel(l.plano_conta_id), valor: v, tipo: v > 0 ? 'E' : 'S', aj: !!(l.ajustes && Object.keys(l.ajustes).length) });
+    movs.push({ lanc: l, data: dBco, ord: l.id, banco: l.banco_id, emp: l.planilha_id, desc: l.item, conta: planoLabel(l.plano_conta_id), valor: v, tipo: v > 0 ? 'E' : 'S', aj: !!(l.ajustes && Object.keys(l.ajustes).length) });
   }
   for (const t of transfs) {
     const v = Number(t.valor), aj = !!(t.ajustes && Object.keys(t.ajustes).length);
@@ -5431,7 +5472,7 @@ function renderBancosShell(corpo) {
     <div class="dtop"><div><h2 class="tit">Bancos</h2>
       <p class="sub">${fx ? 'Fluxo de caixa diário: receita, despesa e resultado de cada dia. Clique nos valores para ver os lançamentos.' : 'Saldos, entradas e saídas de cada conta no período. Clique em um banco para ver o extrato.'}</p></div>
       <div class="seg"><button class="${fx ? '' : 'on'}" data-act="bkAba" data-v="extrato">Saldos e extrato</button><button class="${fx ? 'on' : ''}" data-act="bkAba" data-v="fluxo">Fluxo de caixa diário</button></div>
-    </div>${corpo}`;
+    </div>${BINI ? `<p class="dica" style="margin:0 0 10px">${notaBini()}</p>` : ''}${corpo}`;
 }
 
 /* ---------- Bancos · fluxo de caixa diário (receita, despesa e resultado de cada dia) ---------- */
@@ -5450,7 +5491,7 @@ async function carregarBkFluxo() {
   try { lancs = await store.lancs({ ini, fim, planilha_id: V.pid, banco_id: V.banco }); } catch (e) { toast(e.message, true); }
   const dias = Array.from({ length: ultimoDia(a, m - 1) }, (_, i) => ({ dia: i + 1, data: `${F.mes}-${pad(i + 1)}`, rec: 0, desp: 0, n: 0 }));
   for (const l of lancs) {
-    if (!pagoNoBanco(l)) continue;
+    if (!pagoNoBanco(l) || l.data_lancamento < BINI) continue;
     const d = dias[Number(l.data_lancamento.slice(8, 10)) - 1]; if (!d) continue;
     sinal(l) > 0 ? d.rec += Number(l.valor) : d.desp += Number(l.valor); d.n++;
   }
@@ -5610,7 +5651,7 @@ async function carregarSaldosTr() {
   TRF.saldos = null; atualizarTr();
   if (!data) return;
   let s = {};
-  try { s = await store.saldosBancos(addDias(data, 1)); } catch (e) { s = {}; }
+  try { s = await saldosBancos(addDias(data, 1)); } catch (e) { s = {}; }
   const o = TRF?.orig;                                // na edição, tira a própria transferência do saldo
   if (o && o.data <= data) { s = { ...s }; s[o.banco_origem_id] = r2((s[o.banco_origem_id] || 0) + Number(o.valor)); s[o.banco_destino_id] = r2((s[o.banco_destino_id] || 0) - Number(o.valor)); }
   if (TRF && valCampo('tf_data') === data) { TRF.saldos = s; atualizarTr(); }
@@ -5752,6 +5793,7 @@ const IMP_COLS = [
   ['prog', /PROGRAMADA|VENCIMENTO/],
   ['data', /DATA (DO |DE )?LANCAMENTO|^DATA$/],
   ['banco', /TIPO PAGAMENTO|BANCO|CONTA BANCARIA|^CONTA$/],
+  ['cls', /^CLASSIFICACAO|^GRUPO/],
   ['plano', /PLANO/],
   ['item', /^ITEM|DESCRICAO|HISTORICO/],
   ['valor', /^VALOR/],
@@ -5769,16 +5811,40 @@ function impColunas(linhas) {
   return { col: { banco: 0, data: 1, plano: 3, item: 4, valor: 5, prog: 6, pag: 7 }, ini: 0 };
 }
 
-function casarPlano(txt) {
+// tipo da linha pela Classificação ("RECEITAS…" = receita) ou, sem ela, pelo código da conta (1.x = receita)
+function impTipo(cls, plano) {
+  const n = normTxt(cls);
+  if (n) return n.startsWith('RECEITA') ? 'RECEITA' : 'DESPESA';
+  const c = String(plano ?? '').trim();
+  return /^1\./.test(c) ? 'RECEITA' : /^[2-9]\./.test(c) ? 'DESPESA' : '';
+}
+const impNomeConta = txt => String(txt ?? '').trim().replace(/^\d+(?:\.\d+)*\.?\s*[-–]?\s*/, '').replace(/\s+/g, ' ').trim();
+const mesmoGrupo = (a, b) => { const x = normTxt(a), y = normTxt(b); return !!x && !!y && (x === y || x.startsWith(y) || y.startsWith(x)); };
+function parecido(a, b) {                 // 1 = igual; 0 = nada a ver (distância de edição)
+  if (!a || !b) return 0;
+  let ant = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(ant[j] + 1, cur[j - 1] + 1, ant[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    ant = cur;
+  }
+  return 1 - ant[b.length] / Math.max(a.length, b.length);
+}
+// devolve { id, certo }: certo = mesmo nome; senão é só uma sugestão, que aparece para conferência
+function casarPlano(txt, cls = '') {
   const s = String(txt ?? '').trim(); if (!s) return null;
-  const m = s.match(/^(\d+(?:\.\d+)*)\.?\s*[-–]?\s*(.*)$/);
-  const cod = m ? m[1] : '', nome = normTxt(m ? m[2] : s);
-  const P = S.plano_contas.map(p => ({ p, n: normTxt(p.nome) }));
+  const m = s.match(/^(\d+(?:\.\d+)*)/), cod = m ? m[1] : '', nome = normTxt(impNomeConta(s)), tipo = impTipo(cls, s);
+  const P = S.plano_contas.map(p => ({ p, n: normTxt(p.nome), g: M.grupo[p.grupo_id] })).filter(x => !tipo || !x.g || x.g.tipo === tipo);
   let c = P.filter(x => x.n === nome && nome);
-  if (c.length) return (c.find(x => x.p.codigo === cod) || c[0]).p.id;
-  if (nome.length >= 4) { c = P.filter(x => x.n.length >= 4 && (x.n.includes(nome) || nome.includes(x.n))); if (c.length === 1) return c[0].p.id; }
-  if (!nome && cod) { c = P.filter(x => x.p.codigo === cod); if (c.length === 1) return c[0].p.id; }
-  return null;
+  if (c.length) return { id: (c.find(x => mesmoGrupo(x.g?.nome, cls)) || c.find(x => x.p.codigo === cod) || c[0]).p.id, certo: true };
+  if (!nome && cod) { c = P.filter(x => x.p.codigo === cod); return c.length === 1 ? { id: c[0].p.id, certo: true } : null; }
+  if (nome.length < 4) return null;
+  // cada palavra precisa ter uma parecida do outro lado ("RESULTADO JORGE" não vira "RESULTADO LOURDES")
+  const pal = s => s.split(' ').filter(w => w.length > 2), cobre = (a, b) => pal(a).every(w => pal(b).some(z => parecido(w, z) >= 0.6));
+  const top = P.map(x => ({ x, v: parecido(nome, x.n) })).sort((a, b) => b.v - a.v)[0];
+  if (top && (top.v >= 0.86 || (top.v >= 0.65 && cobre(nome, top.x.n) && cobre(top.x.n, nome)))) return { id: top.x.p.id, certo: false };
+  c = P.filter(x => x.n.length >= 4 && (x.n.includes(nome) || nome.includes(x.n)) && (!cls || mesmoGrupo(x.g?.nome, cls)));
+  return c.length === 1 ? { id: c[0].p.id, certo: false } : null;
 }
 function casarBanco(txt, pid) {
   const n = normTxt(txt); if (!n) return null;
@@ -5800,12 +5866,13 @@ async function impArquivo(arq) {
   let X;
   toast('Lendo a planilha…');
   try { X = await libXLSX(); } catch (e) { return toast(e.message, true); }
-  let linhas;
+  let linhas, saldos = [];
   try {
     const wb = X.read(await arq.arrayBuffer(), { type: 'array', raw: false, cellDates: false });
     // usa a primeira aba que tenha os títulos de lançamentos (ou a primeira aba)
     const abas = wb.SheetNames.map(n => X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null, blankrows: false }));
     linhas = abas.find(l => impColunas(l).ini > 0) || abas[0] || [];
+    saldos = impLerSaldos(wb.SheetNames, abas);
   } catch (e) { return toast('Não foi possível ler o arquivo. Use uma planilha Excel (.xlsx / .xls) ou CSV.', true); }
   const { col, ini } = impColunas(linhas);
   const get = (r, k) => k in col ? r[col[k]] : null;
@@ -5817,6 +5884,7 @@ async function impArquivo(arq) {
       n: i + 1,
       bancoTxt: String(get(r, 'banco') ?? '').trim(),
       data: impData(get(r, 'data')),
+      cls: String(get(r, 'cls') ?? '').trim(),
       planoTxt: String(get(r, 'plano') ?? '').trim(),
       item: String(get(r, 'item') ?? '').trim(),
       valor: impValor(get(r, 'valor')),
@@ -5827,19 +5895,92 @@ async function impArquivo(arq) {
     L.push(l);
   }
   if (!L.length) return toast('Nenhum lançamento encontrado no arquivo.', true);
+  impParear(L);
 
   // empresa de destino: a aba aberta, ou a que aparece no nome dos bancos (ex.: "DINHEIRO DK")
   const cont = {};
   for (const l of L) for (const p of S.planilhas) { const sg = normTxt(siglaEmpresa(p.id)); if (sg && new RegExp(`(^| )${sg}$`).test(normTxt(l.bancoTxt))) cont[p.id] = (cont[p.id] || 0) + 1; }
   const melhor = Object.entries(cont).sort((a, b) => b[1] - a[1])[0];
   const dest = melhor && Number(melhor[0]) !== S.planilhaId && melhor[1] > (cont[S.planilhaId] || 0) ? Number(melhor[0]) : S.planilhaId;
-  IMP = { arq: arq.name, linhas: L, dest, detectou: dest !== S.planilhaId, mapB: {}, mapP: {}, filtro: '', exist: {}, salvando: false };
+  IMP = { arq: arq.name, linhas: L, dest, detectou: dest !== S.planilhaId, mapB: {}, mapP: {}, filtro: '', exist: {}, existTr: {}, saldos, salvando: false };
   impCasar();
   abrirModal(`<div id="imp"></div>`, 'm-imp', () => { IMP = null; });
   await impExistentes();
 }
 
+// aba opcional "Saldos iniciais" (Banco | Saldo inicial | Data)
+function impLerSaldos(nomes, abas) {
+  const i = nomes.findIndex(n => normTxt(n).startsWith('SALDOS INICIAIS')); if (i < 0) return [];
+  const out = [];
+  for (const r of abas[i]) {
+    const banco = String(r?.[0] ?? '').trim(), v = r?.[1], data = impData(r?.[2]);
+    if (banco && typeof v === 'number' && data) out.push({ txt: banco, valor: r2(v), data, sel: null });
+  }
+  return out;
+}
+// transferência entre contas = uma saída e uma entrada de mesmo valor e data, em bancos diferentes.
+// Vira UMA transferência (não entra como receita nem despesa). Sem par, continua como lançamento comum.
+function impParear(L) {
+  const T = L.filter(l => !l.ign && l.bancoTxt && normTxt(l.planoTxt).includes('TRANSFERENCIA ENTRE CONTAS'));
+  const ent = T.filter(l => impTipo(l.cls, l.planoTxt) === 'RECEITA');
+  for (const s of T.filter(l => impTipo(l.cls, l.planoTxt) === 'DESPESA')) {
+    const e = ent.find(x => !x.trDe && x.data === s.data && x.valor === s.valor && normTxt(x.bancoTxt) !== normTxt(s.bancoTxt));
+    if (e) { s.trPara = e; e.trDe = s; }
+  }
+}
+const impChaveTr = (data, valor, o, d) => `${data}|${Number(valor).toFixed(2)}|${o}|${d}`;
+
+// cria de uma vez as contas do plano que a planilha usa e o sistema ainda não tem
+async function impCriarContas() {
+  if (!IMP || IMP.salvando) return;
+  const falta = impFaltaContas(); if (!falta.length) return;
+  if (!confirm(`Criar ${falta.length} conta(s) no Plano de Contas?\n\n${falta.map(([, m]) => `• ${impNomeConta(m.txt).toUpperCase()}  (${m.cls})`).join('\n')}`)) return;
+  IMP.salvando = true; desenharImp();
+  let n = 0;
+  try {
+    for (const [, m] of falta) {
+      const tipo = impTipo(m.cls, m.txt), nome = impNomeConta(m.txt).toUpperCase(), pos = normTxt(m.cls).startsWith('POS RESULTADO');
+      let g = S.grupos.find(x => x.tipo === tipo && mesmoGrupo(x.nome, m.cls));
+      if (!g) { g = await store.insert('grupos', { nome: m.cls.toUpperCase(), tipo, cor: corPadrao(tipo) }); S.grupos.push(g); M.grupo[g.id] = g; }
+      const dre = normTxt(nome).includes('TRANSFERENCIA ENTRE CONTAS') ? null
+        : dreDoGrupo(g.id) ?? (pos ? S.grupos_dre.find(x => x.posicao === 'POS')?.id ?? null : null);
+      const c = await store.insert('plano_contas', { codigo: proximoCodigo(g.id), nome, grupo_id: g.id, grupo_dre_id: dre });
+      S.plano_contas.push(c); M.plano[c.id] = c; n++;
+    }
+    toast(`${n} conta(s) criada(s) no Plano de Contas.`);
+  } catch (e) { toast(`${n ? `Criadas ${n} conta(s). ` : ''}Erro: ${e.message}`, true); }
+  await recarregarCadastros().catch(e => toast(e.message, true));
+  if (!IMP) return;
+  IMP.salvando = false; impCasar(); desenharImp();
+}
+// cria os bancos que faltam, já ligados à empresa e com o saldo inicial da planilha
+async function impCriarBancos() {
+  if (!IMP || IMP.salvando) return;
+  const falta = impFaltaBancos(); if (!falta.length) return;
+  const saldo = txt => IMP.saldos.find(s => normTxt(s.txt) === normTxt(txt));
+  if (!confirm(`Criar ${falta.length} banco(s)?\n\n${falta.map(([, m]) => `• ${m.txt}${saldo(m.txt) ? `  (saldo inicial ${brl(saldo(m.txt).valor)})` : ''}`).join('\n')}`)) return;
+  IMP.salvando = true; desenharImp();
+  let n = 0;
+  try {
+    for (const [k, m] of falta) {
+      const emp = S.planilhas.find(p => { const sg = normTxt(siglaEmpresa(p.id)); return sg && k.endsWith(' ' + sg); });
+      await store.insert('bancos', { nome: m.txt.toUpperCase(), saldo_inicial: saldo(m.txt)?.valor ?? 0, logo: null, planilha_id: emp ? emp.id : IMP.dest }); n++;
+    }
+    toast(`${n} banco(s) criado(s).`);
+  } catch (e) { toast(`${n ? `Criados ${n} banco(s). ` : ''}Erro: ${e.message}`, true); }
+  await recarregarCadastros().catch(e => toast(e.message, true));
+  if (!IMP) return;
+  IMP.salvando = false; impCasar(); await impExistentes();
+}
+const impFaltaContas = () => Object.entries(IMP.mapP).filter(([, m]) => m.v === '' && m.cls);
+const impFaltaBancos = () => Object.entries(IMP.mapB).filter(([, m]) => m.v === '');
+// saldos da planilha diferentes dos cadastrados
+const impSaldosDif = () => IMP.saldos.map(s => ({ s, b: M.banco[casarBanco(s.txt, IMP.dest)] })).filter(x => x.b && Math.abs((Number(x.b.saldo_inicial) || 0) - x.s.valor) > 0.004);
+const impSaldoSel = x => x.s.sel ?? !(Number(x.b.saldo_inicial) || 0);
+
 // casa bancos (dependem da empresa) e contas; o que não casar fica para o usuário escolher
+// chave da conta: o nome + a classificação (a mesma conta pode existir em grupos diferentes)
+const impKp = l => normTxt(l.planoTxt) + (l.cls ? '|' + normTxt(l.cls) : '');
 function impCasar() {
   const memo = impMemo();
   const valido = (v, tab) => v === 0 || v === 'x' || (tab === 'b' ? !!M.banco[v] : !!M.plano[v]);
@@ -5852,12 +5993,12 @@ function impCasar() {
         : m != null && valido(m, 'b') ? { v: m, manual: true } : { v: '' };
       mapB[kb].txt = l.bancoTxt;
     }
-    const kp = normTxt(l.planoTxt);
-    if (kp && !(kp in mapP)) {
-      const ant = IMP.mapP[kp], m = memo.plano[kp];
-      mapP[kp] = ant?.manual ? ant : casarPlano(l.planoTxt) != null ? { v: casarPlano(l.planoTxt), auto: true }
-        : m != null && valido(m, 'p') ? { v: m, manual: true } : { v: '' };
-      mapP[kp].txt = l.planoTxt;
+    const kp = impKp(l);
+    if (normTxt(l.planoTxt) && !l.ign && !l.trPara && !l.trDe && !(kp in mapP)) {
+      const ant = IMP.mapP[kp], m = memo.plano[kp], c = casarPlano(l.planoTxt, l.cls);
+      mapP[kp] = ant?.manual ? ant : c?.certo ? { v: c.id, auto: true }
+        : m != null && valido(m, 'p') ? { v: m, manual: true } : c ? { v: c.id, sug: true } : { v: '' };
+      mapP[kp].txt = l.planoTxt; mapP[kp].cls = l.cls;
     }
   }
   IMP.mapB = mapB; IMP.mapP = mapP;
@@ -5865,25 +6006,39 @@ function impCasar() {
 
 async function impExistentes() {
   const datas = IMP.linhas.map(l => l.data).filter(Boolean).sort();
-  IMP.exist = {}; IMP.carregando = true; desenharImp();
+  const im = IMP;
+  IMP.exist = {}; IMP.existTr = {}; IMP.carregando = true; desenharImp();
   if (datas.length) {
     try {
       const ex = await store.lancs({ ini: datas[0], fim: datas.at(-1), planilha_id: IMP.dest });
-      for (const l of ex) { const k = impChave(l.data_lancamento, l.valor, l.item); IMP.exist[k] = (IMP.exist[k] || 0) + 1; }
-    } catch (e) { toast(e.message, true); }
+      for (const l of ex) { const k = impChave(l.data_lancamento, l.valor, l.item); im.exist[k] = (im.exist[k] || 0) + 1; }
+      if (im.linhas.some(l => l.trPara)) for (const t of await store.transfs({ ini: datas[0], fim: datas.at(-1) })) {
+        const k = impChaveTr(t.data, t.valor, t.banco_origem_id, t.banco_destino_id); im.existTr[k] = (im.existTr[k] || 0) + 1;
+      }
+    } catch (e) { toast(e.message, true); im.falhou = true; }
   }
-  IMP.carregando = false;
-  if (IMP) desenharImp();
+  im.carregando = false;
+  if (IMP === im) desenharImp();
 }
 const impChave = (data, valor, item) => `${data}|${Number(valor).toFixed(2)}|${normTxt(item)}`;
 
 // situação de cada linha: ok (pronta), dup (já existe), pend (falta escolher), skip (não importar), ign (inválida)
 function impResolver() {
-  const resto = { ...IMP.exist };
+  const resto = { ...IMP.exist }, restoTr = { ...IMP.existTr };
+  const bancoDe = l => { const v = IMP.mapB[normTxt(l.bancoTxt)]?.v; return v ? Number(v) : null; };
   return IMP.linhas.map(l => {
     const r = { l, banco_id: null, plano_id: null, st: 'ok', msg: '' };
     if (l.ign) return { ...r, st: 'ign', msg: l.ign };
-    const mp = IMP.mapP[normTxt(l.planoTxt)];
+    if (l.trDe) return { ...r, st: 'par', msg: 'Par da transferência' };
+    if (l.trPara) {
+      r.tr = { o: bancoDe(l), d: bancoDe(l.trPara) }; r.banco_id = r.tr.o;
+      const k = impChaveTr(l.data, l.valor, r.tr.o, r.tr.d);
+      if (!r.tr.o || !r.tr.d || r.tr.o === r.tr.d) { r.st = 'pend'; r.msg = 'Escolha os bancos'; }
+      else if (restoTr[k] > 0) { restoTr[k]--; r.st = 'dup'; r.msg = 'Já existe'; }
+      r.sel = r.st !== 'pend' && (l.sel ?? r.st === 'ok');
+      return r;
+    }
+    const mp = IMP.mapP[impKp(l)];
     if (mp?.v === 'x') return { ...r, st: 'skip', msg: 'Não importar' };
     r.plano_id = mp?.v ? Number(mp.v) : null;
     const kb = normTxt(l.bancoTxt), mb = kb ? IMP.mapB[kb] : null;
@@ -5903,32 +6058,49 @@ function desenharImp() {
   const box = $('imp'); if (!box || !IMP) return;
   const tab = box.querySelector('.ls-tab'), rol = tab ? tab.scrollTop : 0;
   const R = impResolver(), cor = corEmpresa(IMP.dest);
-  const sel = R.filter(r => r.sel);
+  const sel = R.filter(r => r.sel), selL = sel.filter(r => !r.tr), selT = sel.filter(r => r.tr);
   const cnt = st => R.filter(r => r.st === st).length;
-  const ent = sel.filter(r => sinal({ plano_conta_id: r.plano_id }) > 0).reduce((a, r) => a + r.l.valor, 0);
-  const sai = sel.filter(r => sinal({ plano_conta_id: r.plano_id }) < 0).reduce((a, r) => a + r.l.valor, 0);
-  const nLinhas = (map, k) => IMP.linhas.filter(l => normTxt(map === 'b' ? l.bancoTxt : l.planoTxt) === k && !l.ign).length;
+  const ent = selL.filter(r => sinal({ plano_conta_id: r.plano_id }) > 0).reduce((a, r) => a + r.l.valor, 0);
+  const sai = selL.filter(r => sinal({ plano_conta_id: r.plano_id }) < 0).reduce((a, r) => a + r.l.valor, 0);
+  const nLinhas = (map, k) => IMP.linhas.filter(l => (map === 'b' ? normTxt(l.bancoTxt) : impKp(l)) === k && !l.ign && !(map === 'p' && (l.trPara || l.trDe))).length;
   const pendB = Object.entries(IMP.mapB).filter(([k, m]) => !m.auto && nLinhas('b', k));
   const pendP = Object.entries(IMP.mapP).filter(([k, m]) => !m.auto && nLinhas('p', k));
   const optsPlano = v => `<option value="">Escolha a conta…</option><option value="x" ${v === 'x' ? 'selected' : ''}>— Não importar estas linhas —</option>` + opcoesPlano(v).replace(/^<option value="">[^<]*<\/option>/, '');
   const mapa = (pendB.length || pendP.length) ? `
     <div class="imp-map">
-      <div class="imp-mh"><b>Correspondências</b><span class="mut">Estes nomes da planilha não foram encontrados nos cadastros. Escolha o equivalente — a escolha fica guardada para as próximas importações.</span></div>
+      <div class="imp-mh"><b>Correspondências</b><span class="mut">Nomes da planilha que não estão iguais nos cadastros. Confira os sugeridos e escolha ou crie os que faltam.</span>
+        ${impFaltaBancos().length ? `<button class="mini" data-act="impCriarBancos" ${IMP.salvando ? 'disabled' : ''}>＋ Criar ${impFaltaBancos().length} banco(s) que falta(m)</button>` : ''}
+        ${impFaltaContas().length ? `<button class="mini" data-act="impCriarContas" ${IMP.salvando ? 'disabled' : ''}>＋ Criar ${impFaltaContas().length} conta(s) que falta(m)</button>` : ''}</div>
       <div class="mg">
         ${pendB.map(([k, m]) => `<div class="de"><span class="tp">Banco</span>${esc(m.txt)}<small>${nLinhas('b', k)} linha(s)</small></div><span class="seta">→</span>
           <div class="${m.v === '' ? 'pend' : ''}"><select data-chg="impBanco" data-k="${esc(k)}"><option value="">Escolha o banco…</option><option value="0" ${m.v === 0 ? 'selected' : ''}>Sem banco — importar em aberto</option>${bancosDaEmpresa(IMP.dest).map(b => `<option value="${b.id}" ${String(b.id) === String(m.v) ? 'selected' : ''}>${esc(b.nome)}</option>`).join('')}</select></div>`).join('')}
-        ${pendP.map(([k, m]) => `<div class="de"><span class="tp">Conta</span>${esc(m.txt)}<small>${nLinhas('p', k)} linha(s)</small></div><span class="seta">→</span>
+        ${pendP.map(([k, m]) => `<div class="de"><span class="tp">Conta</span>${esc(m.txt)}<small>${m.cls ? esc(m.cls) + ' · ' : ''}${nLinhas('p', k)} linha(s)${m.sug ? ' · <b class="imp-sug">sugestão — confira</b>' : ''}</small></div><span class="seta">→</span>
           <div class="${m.v === '' ? 'pend' : ''}"><select data-chg="impPlano" data-k="${esc(k)}" data-busca>${optsPlano(m.v)}</select></div>`).join('')}
       </div>
     </div>` : '';
-  const FIL = [['', 'Todas', R.length], ['ok', 'Prontas', cnt('ok')], ['dup', 'Já existem', cnt('dup')], ['pend', 'Pendências', cnt('pend')], ['ign', 'Ignoradas', cnt('ign') + cnt('skip')]];
-  const vis = R.filter(r => !IMP.filtro || r.st === IMP.filtro || (IMP.filtro === 'ign' && r.st === 'skip'));
+  const sd = impSaldosDif();
+  const blocoSaldos = sd.length ? `
+    <div class="imp-map imp-sal">
+      <div class="imp-mh"><b>Saldos iniciais dos bancos</b><span class="mut">${notaBini()} O saldo inicial deve ser o da véspera. Se o que está no sistema já é o certo, deixe desmarcado; para trocar pelo da planilha, marque.</span></div>
+      ${sd.map(x => `<label><input type="checkbox" data-chg="impSaldo" data-i="${IMP.saldos.indexOf(x.s)}" ${impSaldoSel(x) ? 'checked' : ''}><b>${esc(x.b.nome)}</b><span>no sistema: ${brl(x.b.saldo_inicial)}</span><span>→ na planilha em ${fmtData(x.s.data)}: <b>${brl(x.s.valor)}</b></span></label>`).join('')}
+    </div>` : '';
+  const nTr = R.filter(r => r.tr).length;
+  const FIL = [['', 'Todas', R.length - cnt('par')], ['ok', 'Prontas', cnt('ok')], ['dup', 'Já existem', cnt('dup')], ['pend', 'Pendências', cnt('pend')], ['ign', 'Ignoradas', cnt('ign') + cnt('skip')], ...(nTr ? [['tr', 'Transferências', nTr]] : [])];
+  const vis = R.filter(r => r.st !== 'par' && (!IMP.filtro || (IMP.filtro === 'tr' && r.tr) || r.st === IMP.filtro || (IMP.filtro === 'ign' && r.st === 'skip')));
   const selecionaveis = vis.filter(r => r.st === 'ok' || r.st === 'dup');
   const todos = selecionaveis.length && selecionaveis.every(r => r.sel);
   const SELO = { ok: r => r.pago ? `<span class="ist ok">✓ ${sinal({ plano_conta_id: r.plano_id }) > 0 ? 'Recebido' : 'Pago'}</span>` : `<span class="ist ab">Em aberto</span>`,
     dup: () => `<span class="ist dup" title="Já existe um lançamento com a mesma data, valor e descrição nesta empresa">Já existe</span>`,
     pend: r => `<span class="ist pend">${r.msg}</span>`, skip: r => `<span class="ist ign">${r.msg}</span>`, ign: r => `<span class="ist ign">${r.msg}</span>` };
+  const linhaTr = r => { const l = r.l, pode = r.st !== 'pend'; return `<tr class="${r.sel ? '' : 'off'}">
+      <td class="c"><input type="checkbox" data-chg="impChk" data-i="${IMP.linhas.indexOf(l)}" ${r.sel ? 'checked' : ''} ${pode ? '' : 'disabled'}></td>
+      <td class="c mut">${l.n}</td><td class="c">${fmtData(l.data)}</td>
+      <td>${r.tr.o ? bancoTag(M.banco[r.tr.o], 18) : `<span class="a-def">${esc(l.bancoTxt)}</span>`}</td>
+      <td class="ls-c"><b>${esc(l.item)}</b><small>⇄ Transferência para ${esc(M.banco[r.tr.d]?.nome ?? l.trPara.bancoTxt)}</small></td>
+      <td class="r"><b>${num2(l.valor)}</b></td><td></td><td class="c mut">${l.pag ? fmtData(l.pag) : ''}</td>
+      <td class="c">${r.st === 'ok' ? '<span class="ist ok">⇄ Transferência</span>' : SELO[r.st](r)}</td></tr>`; };
   const linhas = vis.map(r => {
+    if (r.tr) return linhaTr(r);
     const l = r.l, s = r.plano_id ? sinal({ plano_conta_id: r.plano_id }) : 0, g = r.plano_id ? grupoDoPlano(r.plano_id) : null;
     const pode = r.st === 'ok' || r.st === 'dup';
     return `<tr class="${s > 0 ? 'rec' : s < 0 ? 'desp' : ''} ${r.sel ? '' : 'off'}">
@@ -5954,12 +6126,12 @@ function desenharImp() {
       ${IMP.detectou ? `<span class="imp-aviso">Pelos nomes dos bancos, este arquivo parece ser da <b>${esc(siglaEmpresa(IMP.dest))}</b> — confira a empresa acima.</span>` : ''}
     </div>
     <div class="ls-tot imp-tot">
-      <div><span>Para importar</span><b>${sel.length}</b><em class="ok">de ${R.length} linhas</em></div>
+      <div><span>Para importar</span><b>${sel.length}</b><em class="ok">${selT.length ? `${selL.length} lançamentos + ${selT.length} transferências` : `de ${R.length} linhas`}</em></div>
       <div class="e"><span>Entradas</span><b>${brl(ent)}</b></div>
       <div class="s"><span>Saídas</span><b>${brl(sai)}</b></div>
       <div class="r"><span>Resultado</span><b class="${clsSinal(ent - sai)}">${brl(ent - sai)}</b></div>
     </div>
-    ${mapa}
+    ${mapa}${blocoSaldos}
     <div class="imp-fil">
       <div class="seg seg-sm">${FIL.map(([k, t, n]) => `<button class="${IMP.filtro === k ? 'on' : ''}" data-act="impFiltro" data-v="${k}">${t} <small>${n}</small></button>`).join('')}</div>
       <span class="mut">${IMP.carregando ? 'Procurando lançamentos que já existem…' : 'Linhas sem valor (ex.: previsões em branco) são ignoradas. Linhas iguais às já lançadas (data, valor e descrição) vêm desmarcadas.'}</span>
@@ -5967,10 +6139,10 @@ function desenharImp() {
     <div class="ls-tab"><table class="ls imp"><thead><tr><th><input type="checkbox" data-chg="impTodos" ${todos ? 'checked' : ''} ${selecionaveis.length ? '' : 'disabled'} title="Marcar / desmarcar todas"></th><th>Linha</th><th>Data</th><th>Banco</th><th style="text-align:left">Descrição / conta</th><th style="text-align:right">Valor</th><th>Vencimento</th><th>Pagamento</th><th>Situação</th></tr></thead>
       <tbody>${linhas}</tbody></table></div>
     <div class="mf">
-      <span class="mut">${pend ? `<b class="neg">${pend} linha(s) com pendência</b> — escolha as correspondências acima para incluí-las.` : 'Lançamentos com data de pagamento e banco entram como pagos/recebidos; os demais, em aberto.'}</span>
+      <span class="mut">${pend ? `<b class="neg">${pend} linha(s) com pendência</b> — escolha as correspondências acima para incluí-las.` : 'Lançamentos com data de pagamento e banco entram como pagos/recebidos; os demais, em aberto.' + (BINI ? ' ' + notaBini() : '')}</span>
       <span class="sp"></span>
       <button class="btn sec" data-act="fecharModal">Cancelar</button>
-      <button class="btn" data-act="impConfirmar" ${sel.length && !IMP.salvando && !IMP.carregando ? '' : 'disabled'}>${IMP.salvando ? 'Importando…' : `⬆ Importar ${sel.length} lançamento${sel.length === 1 ? '' : 's'}`}</button>
+      <button class="btn" data-act="impConfirmar" ${sel.length && !IMP.salvando && !IMP.carregando ? '' : 'disabled'}>${IMP.salvando ? 'Importando…' : `⬆ Importar ${sel.length} ${selT.length ? 'registros' : 'lançamento' + (sel.length === 1 ? '' : 's')}`}</button>
     </div>`;
   prepararBuscaPlano();
   const t2 = box.querySelector('.ls-tab'); if (t2) t2.scrollTop = rol;
@@ -5980,7 +6152,7 @@ function impMapear(tipo, k, v) {
   if (!IMP) return;
   const map = tipo === 'b' ? IMP.mapB : IMP.mapP;
   const val = v === '' ? '' : v === 'x' ? 'x' : v === '0' ? 0 : Number(v);
-  map[k] = { ...map[k], v: val, manual: val !== '', auto: false };
+  map[k] = { ...map[k], v: val, manual: val !== '', auto: false, sug: false };
   if (val !== '') {
     const memo = impMemo();
     if (tipo === 'b') memo.banco[`${IMP.dest}|${k}`] = val; else memo.plano[k] = val;
@@ -5991,8 +6163,11 @@ function impMapear(tipo, k, v) {
 
 async function impConfirmar() {
   if (!IMP || IMP.salvando) return;
-  const R = impResolver().filter(r => r.sel);
-  if (!R.length) return toast('Nenhuma linha marcada para importar.', true);
+  if (IMP.falhou) return toast('Não deu para conferir o que já existe no sistema. Feche e abra o arquivo de novo.', true);
+  const Rs = impResolver().filter(r => r.sel), R = Rs.filter(r => !r.tr), T = Rs.filter(r => r.tr);
+  if (!Rs.length) return toast('Nenhuma linha marcada para importar.', true);
+  const trs = T.map(({ l, tr }) => ({ data: l.data, banco_origem_id: tr.o, banco_destino_id: tr.d, valor: l.valor, descricao: l.item }));
+  const novosSaldos = impSaldosDif().filter(impSaldoSel);
   const origem = `IMP:${Date.now().toString(36)}`;
   const rows = R.map(({ l, banco_id, plano_id, pago }) => ({
     planilha_id: IMP.dest, banco_id, plano_conta_id: plano_id,
@@ -6003,19 +6178,23 @@ async function impConfirmar() {
   let feitos = 0;
   try {
     for (let i = 0; i < rows.length; i += 500) { await store.insertMany('lancamentos', rows.slice(i, i + 500)); feitos += Math.min(500, rows.length - i); }
+    if (trs.length) await store.insertMany('transferencias', trs);
+    for (const { s, b } of novosSaldos) await store.update('bancos', b.id, { saldo_inicial: s.valor });
+    if (novosSaldos.length) await recarregarCadastros();
   } catch (e) {
-    if (IMP) { IMP.salvando = false; desenharImp(); }
-    return toast(feitos ? `Importados ${feitos} de ${rows.length}. Erro: ${e.message}` : e.message, true);
+    toast(feitos ? `Gravados ${feitos} de ${rows.length} lançamentos; o restante não. Erro: ${e.message} Clique em Importar de novo: o que já entrou não repete.` : e.message, true);
+    if (IMP) { IMP.salvando = false; await impExistentes(); }
+    return;
   }
   // abre a empresa e o mês onde caiu a maior parte dos lançamentos
-  const meses = {}; for (const r of rows) { const ym = r.data_lancamento.slice(0, 7); meses[ym] = (meses[ym] || 0) + 1; }
+  const meses = {}; for (const d of [...rows.map(r => r.data_lancamento), ...trs.map(r => r.data)]) { const ym = d.slice(0, 7); meses[ym] = (meses[ym] || 0) + 1; }
   const ymAtual = `${S.ano}-${pad(S.mes + 1)}`;
   if (!meses[ymAtual]) { const [a, m] = Object.entries(meses).sort((x, y) => y[1] - x[1])[0][0].split('-').map(Number); S.ano = a; S.mes = m - 1; }
   const dest = IMP.dest;
   fecharModal(true); IMP = null;
   S.planilhaId = dest; S.editId = null;
   if (S.view !== 'lancamentos') await irPara('lancamentos'); else await viewLancamentos();
-  toast(`${rows.length} lançamento${rows.length === 1 ? '' : 's'} importado${rows.length === 1 ? '' : 's'} em ${siglaEmpresa(dest)}.`);
+  toast(`${rows.length} lançamento${rows.length === 1 ? '' : 's'} importado${rows.length === 1 ? '' : 's'} em ${siglaEmpresa(dest)}${trs.length ? ` e ${trs.length} transferência(s)` : ''}.`);
 }
 
 /* ============================ RELATÓRIOS PDF ============================ */
@@ -6390,6 +6569,8 @@ function renderCadastros() {
         <input type="file" id="pc_imp_arq" accept=".xlsx,.xls,.xlsm,.csv,.txt" data-chg="pcImpArquivo" hidden>
         <button class="mini" data-act="pcExportar" title="Baixa o plano de contas (com os filtros atuais) em CSV — serve de modelo para a importação">⇩ Exportar / modelo CSV</button>
         <span class="sp"></span>${botoesPDF()}</div>` : ''}
+      ${t === 'bancos' ? `<div class="barra"><label class="ord-sel">Controlar o saldo dos bancos a partir de <input type="month" id="bini" value="${BINI.slice(0, 7)}" data-chg="bini" style="padding:6px 8px;border:1px solid #cfd0d4;border-radius:6px"></label>
+        <span class="mut">${BINI ? `Lançamentos antes de ${fmtData(BINI)} não mexem nos bancos. O <b>saldo inicial</b> abaixo é o de <b>${fmtData(addDias(BINI, -1))}</b>.` : 'Sem data de início: todos os lançamentos contam no saldo.'}</span></div>` : ''}
       <div class="barra"><input class="busca" id="cadBusca" placeholder="Pesquisar…" value="${esc(S.buscaCad)}">
         ${ePC ? `<select class="pc-filtro ${F.grupo ? 'on' : ''}" data-chg="pcFiltro" data-k="grupo" title="Filtrar por classificação"><option value="">Todas as classificações</option>${gruposOrdenados().map(g => `<option value="${g.id}" ${String(g.id) === F.grupo ? 'selected' : ''}>${esc(g.nome)} (${S.plano_contas.filter(p => p.grupo_id === g.id).length})</option>`).join('')}</select>
         <select class="pc-filtro ${F.tipo ? 'on' : ''}" data-chg="pcFiltro" data-k="tipo" title="Filtrar por tipo"><option value="">Receitas e despesas</option><option value="RECEITA" ${F.tipo === 'RECEITA' ? 'selected' : ''}>Só receitas</option><option value="DESPESA" ${F.tipo === 'DESPESA' ? 'selected' : ''}>Só despesas</option></select>
@@ -6920,6 +7101,8 @@ const ACOES = {
   lkTog: () => { VIS.lancResumo = !(VIS.lancResumo === true); salvarVis(); renderPainel(); },
   cfLimparTudo: () => { S.colFiltro = {}; renderLancamentos(); },
   impAbrir: () => impAbrir(),
+  impCriarContas: () => impCriarContas(),
+  impCriarBancos: () => impCriarBancos(),
   impDestino: d => { if (!IMP || IMP.salvando) return; IMP.dest = Number(d.id); IMP.detectou = false; IMP.mapB = {}; impCasar(); impExistentes(); },
   impFiltro: d => { if (IMP) { IMP.filtro = d.v; desenharImp(); } },
   impConfirmar: () => impConfirmar(),
@@ -7063,7 +7246,7 @@ const ACOES = {
   bkFxMes: d => { const F = S.bk.fx; F.mes = Number(d.d) > 0 ? proxMes(F.mes) : antMes(F.mes); bkFxIrMes(F.mes); },
   bkFxCel: d => {
     const { ini, fim, V } = S.bk.fxDados, k = d.k;
-    const pred = l => pagoNoBanco(l) && (k === 'ent' ? sinal(l) > 0 : k === 'sai' ? sinal(l) < 0 : true);
+    const pred = l => pagoNoBanco(l) && l.data_lancamento >= BINI && (k === 'ent' ? sinal(l) > 0 : k === 'sai' ? sinal(l) < 0 : true);
     abrirLista({ titulo: `${k === 'ent' ? 'Receitas' : k === 'sai' ? 'Despesas' : 'Lançamentos'} ${d.d ? 'de ' + fmtData(d.d) : 'de ' + fmtMes(S.bk.fx.mes)}`,
       sub: `Bancos · ${V.rot}`, cor: V.cor, ini: d.d || ini, fim: d.d || fim, pid: V.pid, banco: V.banco, pred });
   },
@@ -7213,11 +7396,18 @@ const MUDANCAS = {
   pcImpGrupo: el => { if (PCI) { PCI.grupoPadrao = el.value; desenharPcImp(); } },
   pcImpFiltro: el => { if (PCI) { PCI.filtro = el.value; desenharPcImp(); } },
   cadOrdSel: el => { const o = (S.cadOrd[S.cadTab] ||= { i: 0, desc: false }); o.i = Number(el.value); o.desc = false; renderCadastros(); },
+  bini: async el => {
+    const mes = /^\d{4}-\d{2}$/.test(el.value) ? el.value : '';
+    if (!confirm(mes ? `Contar o saldo dos bancos a partir de 01/${mes.slice(5)}/${mes.slice(0, 4)}?\n\nO saldo inicial de cada banco deve ser o da véspera dessa data.` : 'Tirar a data de início? Todos os lançamentos passam a contar no saldo dos bancos.')) return renderCadastros();
+    try { await store.setParam(BI_CHAVE, { mes }); await carregarBini(); toast('Início do controle dos bancos salvo.'); } catch (e) { toast(e.message, true); }
+    renderCadastros();
+  },
   impArquivo: el => impArquivo(el.files?.[0]),
   impBanco: el => impMapear('b', el.dataset.k, el.value),
+  impSaldo: el => { const s = IMP?.saldos[Number(el.dataset.i)]; if (s) { s.sel = el.checked; desenharImp(); } },
   impPlano: el => impMapear('p', el.dataset.k, el.value),
   impChk: el => { const l = IMP?.linhas[Number(el.dataset.i)]; if (l) { l.sel = el.checked; desenharImp(); } },
-  impTodos: el => { if (!IMP) return; const R = impResolver().filter(r => (r.st === 'ok' || r.st === 'dup') && (!IMP.filtro || r.st === IMP.filtro)); R.forEach(r => r.l.sel = el.checked); desenharImp(); },
+  impTodos: el => { if (!IMP) return; const R = impResolver().filter(r => (r.st === 'ok' || r.st === 'dup') && (!IMP.filtro || r.st === IMP.filtro || (IMP.filtro === 'tr' && r.tr))); R.forEach(r => r.l.sel = el.checked); desenharImp(); },
   ePlano: () => atualizarBadgeEntrada(),
   fBanco: el => { S.filtro.banco = el.value; renderLinhas(); },
   fGrupo: el => { S.filtro.grupo = el.value; renderLinhas(); },
